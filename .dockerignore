@@ -1,0 +1,45 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build
+.next
+out
+dist
+build
+
+# Git
+.git
+.gitignore
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Dev
+coverage
+playwright-report
+test-results
+backups
+*.log
+
+# IDE
+.vscode
+.cursor
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docs & misc (not needed in runtime image)
+*.md
+!README.md
+.husky
+
+# Rust contract build artifacts (built in CI separately)
+contracts/nearmeet/target
+
+# E2E
+e2e

@@ -1,0 +1,5 @@
+export const RECONNECT_BASE_DELAY_MS = 1_000;
+export const RECONNECT_MAX_DELAY_MS = 30_000;
+export const RECONNECT_MAX_ATTEMPTS = 8;
+export const CONNECTION_TIMEOUT_MS = 45_000;
+export const LOADING_STAGE_DELAY_MS = 350;

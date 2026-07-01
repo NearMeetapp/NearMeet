@@ -1,0 +1,55 @@
+/**
+ * NearMeet marketing surfaces — flat, elevated, professional (Verified Workspace)
+ */
+
+@layer components {
+  .marketing-bg {
+    background:
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(210 40% 98%) 100%);
+  }
+
+  .dark .marketing-bg {
+    background:
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(222.2 84% 6%) 100%);
+  }
+
+  .elevated-card {
+    @apply rounded-xl border border-border/60 bg-card shadow-sm transition-shadow hover:shadow-md;
+  }
+
+  .elevated-card-interactive {
+    @apply elevated-card hover:border-primary/20;
+  }
+
+  .marketing-heading {
+    @apply text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl;
+  }
+
+  .marketing-subheading {
+    @apply mt-4 max-w-2xl text-lg text-muted-foreground;
+  }
+
+  .marketing-section {
+    @apply py-16 md:py-24;
+  }
+
+  .marketing-container {
+    @apply container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .trust-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground;
+  }
+
+  .accent-violet {
+    color: hsl(var(--near-brand));
+  }
+
+  .btn-marketing-primary {
+    @apply inline-flex h-11 items-center justify-center rounded-lg bg-[hsl(var(--near-brand))] px-6 text-sm font-medium text-white shadow-sm transition-all hover:bg-[hsl(var(--near-brand)/0.9)] active:scale-[0.98];
+  }
+
+  .btn-marketing-outline {
+    @apply inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-6 text-sm font-medium shadow-sm transition-all hover:bg-muted/50 active:scale-[0.98];
+  }
+}

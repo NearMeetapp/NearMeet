@@ -1,0 +1,51 @@
+/**
+ * Glassmorphism utilities for NearMeet SaaS UI
+ */
+
+@layer components {
+  .glass {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    border: 1px solid hsl(var(--glass-border));
+  }
+
+  .glass-card {
+    @apply glass rounded-xl shadow-glass;
+  }
+
+  .glass-panel {
+    @apply glass rounded-2xl shadow-meeting;
+  }
+
+  .glass-navbar {
+    @apply glass sticky top-0 z-50 border-b border-glass-border/50 shadow-glass;
+  }
+
+  .glass-sidebar {
+    @apply glass h-full border-r border-glass-border/50;
+  }
+
+  .glass-control-bar {
+    @apply glass-panel mx-auto flex items-center justify-center gap-2 px-4 py-3;
+  }
+
+  .glass-input {
+    @apply glass rounded-lg border border-input bg-background/50 px-3 py-2 text-sm transition-colors;
+  }
+
+  .glass-input:focus {
+    @apply border-primary/50 ring-2 ring-primary/20;
+  }
+
+  .glass-button {
+    @apply glass inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-all hover:bg-accent/50 active:scale-[0.98];
+  }
+
+  .glass-meeting-bg {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.15), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 100%, hsl(var(--near-brand) / 0.1), transparent),
+      hsl(var(--background));
+  }
+}

@@ -1,0 +1,130 @@
+/**
+ * NearMeet Design Tokens
+ * Shadcn-compatible CSS variables for light/dark themes.
+ */
+
+:root {
+  /* Core palette */
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+
+  --success: 142 76% 36%;
+  --success-foreground: 210 40% 98%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 222.2 47.4% 11.2%;
+
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+
+  /* NEAR brand accent */
+  --near-brand: 250 84% 54%;
+  --near-brand-foreground: 210 40% 98%;
+
+  /* Layout */
+  --radius: 0.75rem;
+
+  /* Sidebar (dashboard) */
+  --sidebar-background: 0 0% 98%;
+  --sidebar-foreground: 240 5.3% 26.1%;
+  --sidebar-primary: 221.2 83.2% 53.3%;
+  --sidebar-primary-foreground: 210 40% 98%;
+  --sidebar-accent: 240 4.8% 95.9%;
+  --sidebar-accent-foreground: 240 5.9% 10%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-ring: 221.2 83.2% 53.3%;
+
+  /* Glassmorphism */
+  --glass-bg: 0 0% 100% / 0.6;
+  --glass-border: 214.3 31.8% 91.4% / 0.5;
+  --blur-glass: 16px;
+
+  /* Shadows */
+  --shadow-glass: 0 8px 32px hsl(222.2 84% 4.9% / 0.08);
+  --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
+  --shadow-glow-sm: 0 0 20px hsl(var(--primary) / 0.1);
+  --shadow-meeting: 0 25px 50px -12px hsl(222.2 84% 4.9% / 0.25);
+
+  /* Typography scale */
+  --font-sans: var(--font-inter, "Inter", system-ui, sans-serif);
+  --font-mono: var(--font-jetbrains, "JetBrains Mono", ui-monospace, monospace);
+}
+
+.dark {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+
+  --card: 222.2 84% 6.5%;
+  --card-foreground: 210 40% 98%;
+
+  --popover: 222.2 84% 6.5%;
+  --popover-foreground: 210 40% 98%;
+
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 62.8% 50.6%;
+  --destructive-foreground: 210 40% 98%;
+
+  --success: 142 70% 45%;
+  --success-foreground: 210 40% 98%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 222.2 47.4% 11.2%;
+
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 224.3 76.3% 48%;
+
+  --near-brand: 250 84% 62%;
+  --near-brand-foreground: 210 40% 98%;
+
+  --sidebar-background: 222.2 84% 5.5%;
+  --sidebar-foreground: 240 4.8% 95.9%;
+  --sidebar-primary: 217.2 91.2% 59.8%;
+  --sidebar-primary-foreground: 222.2 47.4% 11.2%;
+  --sidebar-accent: 217.2 32.6% 14%;
+  --sidebar-accent-foreground: 240 4.8% 95.9%;
+  --sidebar-border: 217.2 32.6% 14%;
+  --sidebar-ring: 217.2 91.2% 59.8%;
+
+  --glass-bg: 222.2 84% 4.9% / 0.55;
+  --glass-border: 217.2 32.6% 25% / 0.4;
+  --blur-glass: 20px;
+
+  --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.35);
+  --shadow-glow: 0 0 48px hsl(var(--primary) / 0.2);
+  --shadow-glow-sm: 0 0 24px hsl(var(--primary) / 0.15);
+  --shadow-meeting: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
+}

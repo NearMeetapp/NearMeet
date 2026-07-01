@@ -1,0 +1,141 @@
+import { createEnv } from "@t3-oss/env-nextjs";
+import { z } from "zod";
+
+export const env = createEnv({
+  server: {
+    DATABASE_URL: z.string().url(),
+    DIRECT_URL: z.string().url().optional(),
+    DATABASE_READ_REPLICA_URL: z.string().url().optional(),
+    DB_SLOW_QUERY_MS: z.coerce.number().int().positive().default(200),
+    DB_LOG_QUERIES: z.enum(["true", "false"]).optional(),
+    JWT_SECRET: z.string().min(32),
+    JWT_EXPIRES_IN: z.string().default("7d"),
+    LIVEKIT_API_KEY: z.string().min(1),
+    LIVEKIT_API_SECRET: z.string().min(1),
+    LIVEKIT_URL: z.string().url(),
+    LIVEKIT_WEBHOOK_SECRET: z.string().min(1),
+    LIVEKIT_RECORDING_BUCKET: z.string().min(1),
+    LIVEKIT_RECORDING_REGION: z.string().min(1),
+    LIVEKIT_RECORDING_ACCESS_KEY: z.string().min(1),
+    LIVEKIT_RECORDING_SECRET_KEY: z.string().min(1),
+    RESEND_API_KEY: z.string().min(1),
+    RESEND_FROM_EMAIL: z.string().min(3),
+    OPENAI_API_KEY: z.string().optional(),
+    OPENAI_MODEL: z.string().default("gpt-4o-mini"),
+    AI_ENABLED: z
+      .enum(["true", "false"])
+      .default("true"),
+    AI_PROVIDER: z.enum(["openai", "anthropic", "google", "grok", "local"]).default("openai"),
+    AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(4096),
+    AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(30),
+    NEAR_PRIVATE_KEY: z.string().optional(),
+    RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+    RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    SENTRY_DSN: z.string().url().optional(),
+    SENTRY_ENVIRONMENT: z.string().optional(),
+    SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+    SENTRY_ENABLED: z.enum(["true", "false"]).optional(),
+    LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+    APP_VERSION: z.string().optional(),
+    GIT_COMMIT: z.string().optional(),
+    BUILD_TIME: z.string().optional(),
+    DEPLOY_ENV: z.enum(["local", "development", "staging", "production"]).optional(),
+    REDIS_URL: z.string().url().optional(),
+    STORAGE_PROVIDER: z.enum(["AWS_S3", "CLOUDFLARE_R2", "AZURE_BLOB", "GCS", "LOCAL"]).optional(),
+    OTEL_ENABLED: z.enum(["true", "false"]).optional(),
+    PRIMARY_REGION: z.enum(["US_EAST", "US_WEST", "EUROPE", "ASIA", "INDIA", "AUSTRALIA"]).optional(),
+    LOG_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+  },
+  client: {
+    NEXT_PUBLIC_APP_URL: z.string().url(),
+    NEXT_PUBLIC_APP_NAME: z.string().min(1).default("NearMeet"),
+    NEXT_PUBLIC_NEAR_NETWORK: z.enum(["testnet", "mainnet"]).default("testnet"),
+    NEXT_PUBLIC_NEAR_CONTRACT_ID: z.string().optional(),
+    NEXT_PUBLIC_LIVEKIT_URL: z.string().url(),
+    NEXT_PUBLIC_ENABLE_SMART_CONTRACT: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    NEXT_PUBLIC_ENABLE_BACKGROUND_BLUR: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    NEXT_PUBLIC_ENABLE_RECORDING: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
+    NEXT_PUBLIC_ENABLE_WAITING_ROOM: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
+    NEXT_PUBLIC_ENABLE_EMAIL_INVITES: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
+    NEXT_PUBLIC_GA_ID: z.string().optional(),
+  },
+  runtimeEnv: {
+    DATABASE_URL: process.env.DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL,
+    DATABASE_READ_REPLICA_URL: process.env.DATABASE_READ_REPLICA_URL,
+    DB_SLOW_QUERY_MS: process.env.DB_SLOW_QUERY_MS,
+    DB_LOG_QUERIES: process.env.DB_LOG_QUERIES,
+    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? "7d",
+    LIVEKIT_API_KEY: process.env.LIVEKIT_API_KEY ?? "devkey",
+    LIVEKIT_API_SECRET: process.env.LIVEKIT_API_SECRET ?? "secret",
+    LIVEKIT_URL:
+      process.env.LIVEKIT_URL ??
+      process.env.NEXT_PUBLIC_LIVEKIT_URL?.replace(/^wss:\/\//, "https://").replace(
+        /^ws:\/\//,
+        "http://",
+      ) ??
+      "http://localhost:7880",
+    LIVEKIT_WEBHOOK_SECRET:
+      process.env.LIVEKIT_WEBHOOK_SECRET ?? "dev-webhook-secret-minimum-length",
+    LIVEKIT_RECORDING_BUCKET: process.env.LIVEKIT_RECORDING_BUCKET ?? "nearmeet-recordings",
+    LIVEKIT_RECORDING_REGION: process.env.LIVEKIT_RECORDING_REGION ?? "us-east-1",
+    LIVEKIT_RECORDING_ACCESS_KEY: process.env.LIVEKIT_RECORDING_ACCESS_KEY ?? "dev",
+    LIVEKIT_RECORDING_SECRET_KEY: process.env.LIVEKIT_RECORDING_SECRET_KEY ?? "dev",
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    OPENAI_MODEL: process.env.OPENAI_MODEL,
+    AI_ENABLED: process.env.AI_ENABLED,
+    AI_PROVIDER: process.env.AI_PROVIDER,
+    AI_MAX_OUTPUT_TOKENS: process.env.AI_MAX_OUTPUT_TOKENS,
+    AI_RATE_LIMIT_PER_MINUTE: process.env.AI_RATE_LIMIT_PER_MINUTE,
+    NEAR_PRIVATE_KEY: process.env.NEAR_PRIVATE_KEY,
+    RATE_LIMIT_MAX: process.env.RATE_LIMIT_MAX,
+    RATE_LIMIT_WINDOW_MS: process.env.RATE_LIMIT_WINDOW_MS,
+    NODE_ENV: process.env.NODE_ENV,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
+    NEXT_PUBLIC_NEAR_NETWORK: process.env.NEXT_PUBLIC_NEAR_NETWORK,
+    NEXT_PUBLIC_NEAR_CONTRACT_ID: process.env.NEXT_PUBLIC_NEAR_CONTRACT_ID,
+    NEXT_PUBLIC_LIVEKIT_URL: process.env.NEXT_PUBLIC_LIVEKIT_URL ?? "ws://localhost:7880",
+    NEXT_PUBLIC_ENABLE_SMART_CONTRACT: process.env.NEXT_PUBLIC_ENABLE_SMART_CONTRACT,
+    NEXT_PUBLIC_ENABLE_BACKGROUND_BLUR: process.env.NEXT_PUBLIC_ENABLE_BACKGROUND_BLUR,
+    NEXT_PUBLIC_ENABLE_RECORDING: process.env.NEXT_PUBLIC_ENABLE_RECORDING,
+    NEXT_PUBLIC_ENABLE_WAITING_ROOM: process.env.NEXT_PUBLIC_ENABLE_WAITING_ROOM,
+    NEXT_PUBLIC_ENABLE_EMAIL_INVITES: process.env.NEXT_PUBLIC_ENABLE_EMAIL_INVITES,
+    NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
+    SENTRY_DSN: process.env.SENTRY_DSN,
+    SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT,
+    SENTRY_TRACES_SAMPLE_RATE: process.env.SENTRY_TRACES_SAMPLE_RATE,
+    SENTRY_ENABLED: process.env.SENTRY_ENABLED,
+    LOG_LEVEL: process.env.LOG_LEVEL,
+    APP_VERSION: process.env.APP_VERSION,
+    GIT_COMMIT: process.env.GIT_COMMIT,
+    BUILD_TIME: process.env.BUILD_TIME,
+    DEPLOY_ENV: process.env.DEPLOY_ENV,
+    REDIS_URL: process.env.REDIS_URL,
+    STORAGE_PROVIDER: process.env.STORAGE_PROVIDER,
+    OTEL_ENABLED: process.env.OTEL_ENABLED,
+    PRIMARY_REGION: process.env.PRIMARY_REGION,
+    LOG_SAMPLE_RATE: process.env.LOG_SAMPLE_RATE,
+  },
+  emptyStringAsUndefined: true,
+  skipValidation: process.env.SKIP_ENV_VALIDATION === "true",
+});

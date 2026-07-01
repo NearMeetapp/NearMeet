@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build
+.next/
+out/
+dist/
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Debug
+npm-debug.log*
+pnpm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Prisma
+prisma/*.db
+
+# NEAR
+contracts/target/
+contracts/res/
+
+# Misc
+*.tsbuildinfo
+.vercel
+
+# Lock files (keep pnpm-lock.yaml)
+package-lock.json
+yarn.lock

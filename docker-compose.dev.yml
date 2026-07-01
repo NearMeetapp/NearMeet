@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nearmeet
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nearmeet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nearmeet?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@postgres:5432/nearmeet?schema=public
+      SKIP_ENV_VALIDATION: "true"
+      JWT_SECRET: dev-secret-key-minimum-32-characters-long-for-docker
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_LIVEKIT_URL: ws://localhost:7880
+      LIVEKIT_API_KEY: devkey
+      LIVEKIT_API_SECRET: secret
+      LIVEKIT_URL: http://localhost:7880
+      LIVEKIT_WEBHOOK_SECRET: dev-webhook-secret-minimum-length
+      LIVEKIT_RECORDING_BUCKET: nearmeet-recordings
+      LIVEKIT_RECORDING_REGION: us-east-1
+      LIVEKIT_RECORDING_ACCESS_KEY: dev
+      LIVEKIT_RECORDING_SECRET_KEY: dev
+      RESEND_API_KEY: re_dev
+      RESEND_FROM_EMAIL: NearMeet <dev@nearmeet.local>
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

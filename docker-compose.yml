@@ -1,0 +1,5 @@
+# NearMeet — default compose (development)
+# Usage: docker compose up
+
+include:
+  - docker-compose.dev.yml

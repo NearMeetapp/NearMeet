@@ -1,0 +1,32 @@
+export { AnalyticsCard, type AnalyticsCardProps } from "./analytics-card";
+export { AnalyticsChart, type AnalyticsChartProps } from "./analytics-chart";
+export { ActivityTimeline } from "./activity-timeline";
+export { DashboardHeader } from "./dashboard-header";
+export { DashboardHome } from "./dashboard-home";
+export { DashboardShell } from "./dashboard-shell";
+export { DashboardNavbar } from "./navbar";
+export { DashboardSidebar } from "./sidebar";
+export { MeetingTable } from "./meeting-table";
+export { MeetingTemplates } from "./meeting-templates";
+export { NotificationBell } from "./notification-bell";
+export { ProfileCard } from "./profile-card";
+export { QuickActions } from "./quick-actions";
+export { RecentMeetingsCard } from "./recent-meetings-card";
+export { SearchBar } from "./search-bar";
+export { StatsGrid } from "./stats-grid";
+export { UpcomingMeetingsCard } from "./upcoming-meetings-card";
+export { UserMenu } from "./user-menu";
+export { WelcomeHero } from "./welcome-hero";
+export { WorkspaceCard } from "./workspace-card";
+export { WorkspaceSwitcher } from "./workspace-switcher";
+
+export { MeetingInsightsWidget } from "./widgets/meeting-insights-widget";
+export { WalletActivityWidget } from "./widgets/wallet-activity-widget";
+export { AIUsageWidget } from "./widgets/ai-usage-widget";
+export { StorageUsageWidget } from "./widgets/storage-usage-widget";
+export { SystemStatusWidget } from "./widgets/system-status-widget";
+export { PersonalMeetingLinkWidget } from "./widgets/personal-meeting-link-widget";
+
+export { AnalyticsPageContent } from "./analytics-page-content";
+export { CalendarPageContent } from "./calendar-page-content";
+export { NotificationsPageContent } from "./notifications-page-content";

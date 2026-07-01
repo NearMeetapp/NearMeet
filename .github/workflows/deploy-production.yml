@@ -1,0 +1,31 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  deploy:
+    name: Deploy Placeholder
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Production deploy placeholder
+        run: |
+          echo "Configure your production deploy target here."
+          echo "Supported: Vercel, Docker (self-hosted), AWS, Railway, Render, Coolify"
+          echo "Tag: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+
+      # Example Vercel:
+      # - run: npx vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # Example Docker registry push:
+      # - uses: docker/build-push-action@v6
+      #   with:
+      #     push: true
+      #     tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
