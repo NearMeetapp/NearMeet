@@ -34,13 +34,14 @@ import { useReactionStore } from "@/stores/reaction.store";
 
 import { useMeetingRoomStore } from "@/stores/meeting-room.store";
 
+import { featureFlags } from "@/config/features";
 import { cn } from "@/lib/utils";
 
 import type { SidebarTab } from "@/types/collaboration.types";
 
 
 
-const SIDEBAR_TABS: { id: SidebarTab; label: string; icon: typeof Users }[] = [
+const ALL_SIDEBAR_TABS: { id: SidebarTab; label: string; icon: typeof Users }[] = [
 
   { id: "participants", label: "People", icon: Users },
 
@@ -53,6 +54,10 @@ const SIDEBAR_TABS: { id: SidebarTab; label: string; icon: typeof Users }[] = [
   { id: "ai", label: "AI", icon: Bot },
 
 ];
+
+function getMeetingSidebarTabs() {
+  return ALL_SIDEBAR_TABS.filter((tab) => tab.id !== "ai" || featureFlags.ai);
+}
 
 
 
@@ -84,6 +89,7 @@ export const MeetingSidebar = memo(function MeetingSidebar({ className }: Meetin
 
   const raisedHands = useReactionStore((s) => s.raisedHands);
   const meetingId = useMeetingRoomStore((s) => s.meetingId);
+  const sidebarTabs = getMeetingSidebarTabs();
 
 
 
@@ -159,7 +165,7 @@ export const MeetingSidebar = memo(function MeetingSidebar({ className }: Meetin
 
               <TabsList className="mx-4 mt-3 grid w-auto grid-cols-3 gap-1 lg:grid-cols-2">
 
-                {SIDEBAR_TABS.map(({ id, label, icon: Icon }) => (
+                {sidebarTabs.map(({ id, label, icon: Icon }) => (
 
                   <TabsTrigger
 
@@ -231,6 +237,7 @@ export const MeetingSidebar = memo(function MeetingSidebar({ className }: Meetin
 
               </TabsContent>
 
+              {featureFlags.ai && (
               <TabsContent value="ai" className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {meetingId ? (
                   <AISidebar meetingId={meetingId} />
@@ -238,6 +245,7 @@ export const MeetingSidebar = memo(function MeetingSidebar({ className }: Meetin
                   <p className="p-4 text-sm text-muted-foreground">Join a meeting to use AI.</p>
                 )}
               </TabsContent>
+              )}
 
             </Tabs>
 

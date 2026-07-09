@@ -1,3 +1,5 @@
+import { featureFlags } from "@/config/features";
+
 export const marketingNav = [
   { title: "Features", href: "/features" },
   { title: "Pricing", href: "/pricing" },
@@ -21,6 +23,26 @@ export const dashboardNav = [
   { title: "Profile", href: "/profile", icon: "User" },
   { title: "Settings", href: "/settings", icon: "Settings" },
 ] as const;
+
+const aiNavHrefs = new Set(["/dashboard/ai", "/dashboard/copilot"]);
+const enterpriseNavHrefs = new Set([
+  "/dashboard/analytics",
+  "/dashboard/developer",
+  "/dashboard/workspace",
+  "/dashboard/admin",
+  "/dashboard/billing",
+  "/dashboard/platform-admin",
+  "/dashboard/platform-operations",
+]);
+
+/** Video-first dashboard nav — hides AI and enterprise sections when flags are off. */
+export function getDashboardNav() {
+  return dashboardNav.filter((item) => {
+    if (!featureFlags.ai && aiNavHrefs.has(item.href)) return false;
+    if (!featureFlags.enterprise && enterpriseNavHrefs.has(item.href)) return false;
+    return true;
+  });
+}
 
 export const dashboardQuickNav = [
   { title: "Create Meeting", href: "/create-meeting", icon: "Plus" },

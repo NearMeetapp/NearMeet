@@ -24,7 +24,12 @@ async function requireUserId(): Promise<string> {
   return session.userId;
 }
 
+function requireAI() {
+  aiService.assertEnabled();
+}
+
 export async function generateSummary(raw: unknown) {
+  requireAI();
   const userId = await requireUserId();
   aiService.assertRateLimit(userId);
   const { meetingId } = generateSummarySchema.parse(raw);
@@ -37,6 +42,7 @@ export async function generateSummary(raw: unknown) {
 }
 
 export async function generateTranscript(raw: unknown) {
+  requireAI();
   await requireUserId();
   const input = generateTranscriptSchema.parse(raw);
 
@@ -50,6 +56,7 @@ export async function generateTranscript(raw: unknown) {
 }
 
 export async function generateInsights(raw: unknown) {
+  requireAI();
   const userId = await requireUserId();
   aiService.assertRateLimit(userId);
   const { meetingId } = generateInsightsSchema.parse(raw);
@@ -61,6 +68,7 @@ export async function generateInsights(raw: unknown) {
 }
 
 export async function generateActionItems(raw: unknown) {
+  requireAI();
   const userId = await requireUserId();
   aiService.assertRateLimit(userId);
   const { meetingId } = generateActionItemsSchema.parse(raw);
@@ -72,6 +80,7 @@ export async function generateActionItems(raw: unknown) {
 }
 
 export async function searchMeeting(raw: unknown) {
+  requireAI();
   const userId = await requireUserId();
   const input = searchMeetingSchema.parse(raw);
   const results = await searchService.semanticSearch(
@@ -83,6 +92,7 @@ export async function searchMeeting(raw: unknown) {
 }
 
 export async function updateActionItem(raw: unknown) {
+  requireAI();
   const userId = await requireUserId();
   const input = updateActionItemSchema.parse(raw);
   const { id, deadline, ...rest } = input;
@@ -94,6 +104,7 @@ export async function updateActionItem(raw: unknown) {
 }
 
 export async function getAIUsageStats() {
+  requireAI();
   const userId = await requireUserId();
   return aiService.getUsageStats(userId);
 }

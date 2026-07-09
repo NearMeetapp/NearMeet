@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { dashboardNav, dashboardQuickNav } from "@/config/navigation";
+import { getDashboardNav, dashboardQuickNav } from "@/config/navigation";
 import { useUIStore } from "@/stores/ui.store";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +99,8 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
     return link;
   };
 
+  const visibleNav = getDashboardNav();
+
   return (
     <TooltipProvider delayDuration={0}>
       <aside
@@ -130,7 +132,7 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
 
         <ScrollArea className="flex-1 px-3 py-4">
           <nav className="space-y-1" aria-label="Main">
-            {dashboardNav.map((item) => (
+            {visibleNav.map((item) => (
               <NavLink key={item.href} href={item.href} title={item.title} icon={item.icon} />
             ))}
           </nav>

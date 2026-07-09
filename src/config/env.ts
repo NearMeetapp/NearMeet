@@ -24,7 +24,7 @@ export const env = createEnv({
     OPENAI_MODEL: z.string().default("gpt-4o-mini"),
     AI_ENABLED: z
       .enum(["true", "false"])
-      .default("true"),
+      .default("false"),
     AI_PROVIDER: z.enum(["openai", "anthropic", "google", "grok", "local"]).default("openai"),
     AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(4096),
     AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(30),
@@ -46,6 +46,10 @@ export const env = createEnv({
     OTEL_ENABLED: z.enum(["true", "false"]).optional(),
     PRIMARY_REGION: z.enum(["US_EAST", "US_WEST", "EUROPE", "ASIA", "INDIA", "AUSTRALIA"]).optional(),
     LOG_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+    SUPABASE_URL: z.string().url().optional(),
+    SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
+    SUPABASE_SECRET_KEY: z.string().optional(),
+    SUPABASE_JWKS_URL: z.string().url().optional(),
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
@@ -73,7 +77,17 @@ export const env = createEnv({
       .enum(["true", "false"])
       .default("true")
       .transform((v) => v === "true"),
+    NEXT_PUBLIC_ENABLE_AI: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    NEXT_PUBLIC_ENABLE_ENTERPRISE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
     NEXT_PUBLIC_GA_ID: z.string().optional(),
+    NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
   },
   runtimeEnv: {
     DATABASE_URL: process.env.DATABASE_URL,
@@ -120,6 +134,8 @@ export const env = createEnv({
     NEXT_PUBLIC_ENABLE_RECORDING: process.env.NEXT_PUBLIC_ENABLE_RECORDING,
     NEXT_PUBLIC_ENABLE_WAITING_ROOM: process.env.NEXT_PUBLIC_ENABLE_WAITING_ROOM,
     NEXT_PUBLIC_ENABLE_EMAIL_INVITES: process.env.NEXT_PUBLIC_ENABLE_EMAIL_INVITES,
+    NEXT_PUBLIC_ENABLE_AI: process.env.NEXT_PUBLIC_ENABLE_AI,
+    NEXT_PUBLIC_ENABLE_ENTERPRISE: process.env.NEXT_PUBLIC_ENABLE_ENTERPRISE,
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
     SENTRY_DSN: process.env.SENTRY_DSN,
     SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT,
@@ -135,6 +151,12 @@ export const env = createEnv({
     OTEL_ENABLED: process.env.OTEL_ENABLED,
     PRIMARY_REGION: process.env.PRIMARY_REGION,
     LOG_SAMPLE_RATE: process.env.LOG_SAMPLE_RATE,
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+    SUPABASE_JWKS_URL: process.env.SUPABASE_JWKS_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
   emptyStringAsUndefined: true,
   skipValidation: process.env.SKIP_ENV_VALIDATION === "true",

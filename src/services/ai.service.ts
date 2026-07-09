@@ -23,6 +23,12 @@ export const aiService = {
     return !!getAvailableProvider();
   },
 
+  assertEnabled() {
+    if (!this.isEnabled()) {
+      throw new AIServiceError("AI features are disabled.");
+    }
+  },
+
   assertRateLimit(userId: string) {
     if (!checkAIRateLimit(`ai:${userId}`, aiConfig.rateLimitPerMinute)) {
       throw new AIServiceError("AI rate limit exceeded. Try again shortly.");
