@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getApiSession, unauthorizedResponse } from "@/lib/api/auth-route";
+import { withResolvedMeetingUrls } from "@/lib/api/meeting-response";
 import { meetingService } from "@/services/meeting.service";
 import { buildQrCodeUrl } from "@/utils/meeting-url";
 
@@ -18,9 +19,10 @@ export async function GET(request: Request, { params }: RouteParams) {
   const meeting = await meetingService.findById(session.sub, id);
   if (!meeting) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  const resolved = withResolvedMeetingUrls(meeting, request);
   const { searchParams } = new URL(request.url);
   const size = Number(searchParams.get("size") ?? 256);
-  const targetUrl = meeting.vanityUrl ?? meeting.meetingUrl;
+  const targetUrl = resolved.vanityUrl ?? resolved.meetingUrl;
 
   return NextResponse.json({
     data: {

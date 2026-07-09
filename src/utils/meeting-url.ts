@@ -1,23 +1,22 @@
+import { getAppBaseUrl, rewriteUrlOrigin } from "@/utils/app-url";
 import { normalizeMeetingCode } from "@/utils/meeting-code";
 
-export function getAppBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? "https://nearmeet.app";
+export { getAppBaseUrl } from "@/utils/app-url";
+
+export function buildMeetingUrl(code: string, baseUrl?: string): string {
+  return `${baseUrl ?? getAppBaseUrl()}/meeting/${normalizeMeetingCode(code)}`;
 }
 
-export function buildMeetingUrl(code: string): string {
-  return `${getAppBaseUrl()}/meeting/${normalizeMeetingCode(code)}`;
+export function buildPersonalMeetingUrl(walletAddress: string, baseUrl?: string): string {
+  return `${baseUrl ?? getAppBaseUrl()}/l/${walletAddress}`;
 }
 
-export function buildPersonalMeetingUrl(walletAddress: string): string {
-  return `${getAppBaseUrl()}/l/${walletAddress}`;
+export function buildVanityMeetingUrl(slug: string, baseUrl?: string): string {
+  return `${baseUrl ?? getAppBaseUrl()}/meet/${slug}`;
 }
 
-export function buildVanityMeetingUrl(slug: string): string {
-  return `${getAppBaseUrl()}/meet/${slug}`;
-}
-
-export function buildInviteUrl(token: string): string {
-  return `${getAppBaseUrl()}/join-meeting?invite=${token}`;
+export function buildInviteUrl(token: string, baseUrl?: string): string {
+  return `${baseUrl ?? getAppBaseUrl()}/join-meeting?invite=${token}`;
 }
 
 export function buildQrCodeUrl(data: string, size = 256): string {

@@ -6,6 +6,11 @@ import { getApiSession, unauthorizedResponse } from "@/lib/api/auth-route";
 import { AppError, getErrorMessage, RateLimitError } from "@/utils/errors";
 import { checkRateLimit } from "@/utils/rate-limit";
 import { LIVEKIT_RATE_LIMITS } from "@/utils/livekit/rate-limits";
+import {
+  getLiveKitSetupMessage,
+  isLiveKitConnectionError,
+  isLiveKitMisconfigured,
+} from "@/lib/livekit/validate";
 
 export async function requireLiveKitSession() {
   const session = await getApiSession();
@@ -34,6 +39,14 @@ export function liveKitErrorResponse(error: unknown) {
   if (error instanceof RateLimitError) {
     return NextResponse.json({ error: error.message }, { status: 429 });
   }
+
+  if (isLiveKitMisconfigured() || isLiveKitConnectionError(error)) {
+    return NextResponse.json(
+      { error: getLiveKitSetupMessage(), code: "LIVEKIT_NOT_CONFIGURED" },
+      { status: 503 },
+    );
+  }
+
   console.error("[livekit-api]", error);
   return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
 }

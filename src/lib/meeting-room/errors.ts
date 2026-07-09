@@ -68,12 +68,15 @@ export function mapErrorToMeetingRoomError(error: unknown): MeetingRoomError {
   if (lower.includes("denied") || lower.includes("permission")) return createMeetingRoomError("ACCESS_DENIED", message);
   if (lower.includes("closed")) return createMeetingRoomError("ROOM_CLOSED", message);
   if (lower.includes("network") || lower.includes("fetch") || lower.includes("econnrefused")) {
-    return createMeetingRoomError("NETWORK", message);
+    return createMeetingRoomError(
+      "NETWORK",
+      "Cannot reach LiveKit. Add LiveKit Cloud credentials in Vercel (LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, NEXT_PUBLIC_LIVEKIT_URL).",
+    );
   }
   if (lower.includes("livekit") || lower.includes("startsWith")) {
     return createMeetingRoomError(
       "SERVER",
-      "LiveKit is not configured or not running. Start a LiveKit server on port 7880 and verify LIVEKIT_URL in .env.",
+      "LiveKit is not configured. Set up LiveKit Cloud at cloud.livekit.io and add credentials to Vercel environment variables.",
     );
   }
 

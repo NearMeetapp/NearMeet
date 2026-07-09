@@ -1,8 +1,10 @@
+import { getAppBaseUrl } from "@/utils/app-url";
+
 export const siteConfig = {
   name: "NearMeet",
   description:
     "Professional video meetings with AI intelligence and optional on-chain verification. HD video, wallet sign-in, and tamper-evident meeting records.",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  url: getAppBaseUrl(),
   ogImage: "/images/og-image.png",
   links: {
     twitter: "https://twitter.com/nearmeet",

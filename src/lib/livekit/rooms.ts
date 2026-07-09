@@ -4,6 +4,7 @@ import type { Room } from "livekit-server-sdk";
 
 import { livekitClients } from "./client";
 import { livekitDefaults } from "./config";
+import { assertLiveKitConfigured } from "./validate";
 import {
   cacheDelete,
   cacheGet,
@@ -49,6 +50,7 @@ export async function createLiveKitRoom(input: {
   waitingRoomEnabled?: boolean;
   expiresAt?: Date | null;
 }): Promise<LiveKitRoomInfo> {
+  assertLiveKitConfigured();
   const roomName = buildRoomName(input.meetingCode);
   const metadata: LiveKitRoomMetadata = {
     meetingId: input.meetingId,

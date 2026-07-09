@@ -30,6 +30,7 @@ import { useActivityQuery } from "@/hooks/queries/use-activity-query";
 import { useMeeting, useMeetingMutations } from "@/hooks/use-meeting";
 import { toast } from "@/lib/toast";
 import { formatDateTime } from "@/utils/date";
+import { getPrimaryMeetingShareUrl, resolveMeetingDetailShareUrls } from "@/utils/meeting-share-url";
 
 interface MeetingDetailsPageContentProps {
   meetingId: string;
@@ -43,7 +44,7 @@ export function MeetingDetailsPageContent({ meetingId }: MeetingDetailsPageConte
 
   const copyLink = async () => {
     if (!meeting) return;
-    await navigator.clipboard.writeText(meeting.vanityUrl ?? meeting.meetingUrl);
+    await navigator.clipboard.writeText(getPrimaryMeetingShareUrl(meeting));
     toast.success("Link copied");
   };
 
@@ -55,6 +56,8 @@ export function MeetingDetailsPageContent({ meetingId }: MeetingDetailsPageConte
       </div>
     );
   }
+
+  const shareUrls = resolveMeetingDetailShareUrls(meeting);
 
   return (
     <div className="page-container space-y-6 py-6 md:py-8">
@@ -126,8 +129,8 @@ export function MeetingDetailsPageContent({ meetingId }: MeetingDetailsPageConte
             <Card variant="glass">
               <CardHeader><CardTitle className="text-base">Meeting Info</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
-                <p><span className="text-muted-foreground">URL:</span> {meeting.meetingUrl}</p>
-                {meeting.vanityUrl && <p><span className="text-muted-foreground">Vanity:</span> {meeting.vanityUrl}</p>}
+                <p><span className="text-muted-foreground">URL:</span> {shareUrls.meetingUrl}</p>
+                {shareUrls.vanityUrl && <p><span className="text-muted-foreground">Vanity:</span> {shareUrls.vanityUrl}</p>}
                 <p><span className="text-muted-foreground">Host:</span> {meeting.hostName ?? meeting.hostWallet}</p>
                 <p><span className="text-muted-foreground">Visibility:</span> {meeting.visibilityMode}</p>
                 <p><span className="text-muted-foreground">Participants:</span> {meeting.participantCount} / {meeting.maxParticipants}</p>

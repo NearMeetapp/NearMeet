@@ -6,6 +6,7 @@ import { Button, type ButtonProps } from "@/components/ui/button";
 import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { buildMeetingUrl } from "@/utils/meeting-code";
+import { resolveMeetingShareUrl } from "@/utils/meeting-share-url";
 
 export interface CopyInviteButtonProps extends ButtonProps {
   meetingCode: string;
@@ -24,7 +25,7 @@ export function CopyInviteButton({
   const [copied, setCopied] = React.useState(false);
 
   const handleCopy = async () => {
-    const url = buildMeetingUrl(meetingCode);
+    const url = resolveMeetingShareUrl(buildMeetingUrl(meetingCode));
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

@@ -1,4 +1,5 @@
 import { MEETING_CODE_LENGTH, MEETING_CODE_SEPARATOR } from "./constants";
+import { getAppBaseUrl } from "@/utils/app-url";
 
 const CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -35,6 +36,6 @@ export function normalizeMeetingCode(code: string): string {
  * Builds the full meeting URL from a code
  */
 export function buildMeetingUrl(code: string, baseUrl?: string): string {
-  const base = baseUrl ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const base = baseUrl ?? getAppBaseUrl();
   return `${base}/meeting/${normalizeMeetingCode(code)}`;
 }
