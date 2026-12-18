@@ -29,7 +29,7 @@ export const PictureInPictureButton = memo(function PictureInPictureButton({
             type="button"
             variant="ghost"
             size="icon"
-            className={cn("rounded-full", className)}
+            className={cn("meeting-control-btn", isActive && "meeting-control-btn-active", className)}
             onClick={toggle}
             disabled={!isSupported}
             aria-label={isActive ? "Exit picture-in-picture" : "Enter picture-in-picture"}
@@ -61,7 +61,11 @@ export const FullscreenButton = memo(function FullscreenButton({
             type="button"
             variant="ghost"
             size="icon"
-            className={cn("rounded-full", className)}
+            className={cn(
+              "meeting-control-btn",
+              fullscreen && "meeting-control-btn-active",
+              className,
+            )}
             onClick={toggle}
             disabled={!isSupported}
             aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}

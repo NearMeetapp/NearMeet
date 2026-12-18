@@ -1,4 +1,4 @@
-import { getAppBaseUrl, isLocalhostOrigin, rewriteUrlOrigin } from "@/utils/app-url";
+import { isLocalhostOrigin, rewriteUrlOrigin } from "@/utils/app-url";
 
 import type { MeetingDetail } from "@/types/meeting.types";
 

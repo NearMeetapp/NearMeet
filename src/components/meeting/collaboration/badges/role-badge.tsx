@@ -19,9 +19,18 @@ const labels: Record<ParticipantPanelRole, string> = {
 };
 
 export const RoleBadge = memo(function RoleBadge({ role, className }: RoleBadgeProps) {
-  const variant = role === "host" ? "default" : role === "moderator" ? "secondary" : "outline";
+  if (role === "host") {
+    return <span className={cn("meeting-host-badge", className)}>{labels[role]}</span>;
+  }
+  const variant = role === "moderator" ? "secondary" : "outline";
   return (
-    <Badge variant={variant} className={cn("text-[10px] font-normal", className)}>
+    <Badge
+      variant={variant}
+      className={cn(
+        "rounded-[6px] border-white/10 text-[10px] font-medium tracking-[-0.01em]",
+        className,
+      )}
+    >
       {labels[role]}
     </Badge>
   );

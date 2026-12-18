@@ -130,73 +130,47 @@ export const MeetingSidebar = memo(function MeetingSidebar({ className }: Meetin
             transition={{ type: "spring", damping: 28, stiffness: 320 }}
 
             className={cn(
-
-              "glass-sidebar fixed right-0 top-0 z-40 flex h-full w-full max-w-sm flex-col border-l shadow-meeting lg:relative lg:max-w-xs",
-
+              "meeting-panel meeting-chrome fixed right-0 top-0 z-40 lg:relative",
               className,
-
             )}
-
             aria-label="Meeting sidebar"
-
           >
-
-            <div className="flex items-center justify-between border-b border-glass-border/50 px-4 py-3">
-
-              <span className="text-sm font-medium">Meeting panel</span>
-
-              <Button type="button" variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Close">
-
+            <div className="meeting-panel-header">
+              <span className="meeting-panel-title text-white">Meeting panel</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 rounded-[8px] text-white/60 hover:bg-white/10 hover:text-white"
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+              >
                 <X className="h-4 w-4" />
-
               </Button>
-
             </div>
 
             <Tabs
-
               value={activeTab}
-
               onValueChange={(v) => setSidebarTab(v as SidebarTab)}
-
               className="flex flex-1 flex-col overflow-hidden"
-
             >
-
-              <TabsList className="mx-4 mt-3 grid w-auto grid-cols-3 gap-1 lg:grid-cols-2">
-
+              <TabsList className="meeting-tabs h-auto">
                 {sidebarTabs.map(({ id, label, icon: Icon }) => (
-
                   <TabsTrigger
-
                     key={id}
-
                     value={id}
-
-                    className="relative text-xs"
-
+                    className="meeting-tab relative data-[state=active]:shadow-none"
                     disabled={id === "files"}
-
                   >
-
                     <Icon className="mr-1 h-3 w-3" />
-
                     {label}
-
                     {id === "chat" && chatUnread > 0 && (
-
-                      <span className="ml-1 rounded-full bg-primary px-1 text-[9px] text-primary-foreground">
-
+                      <span className="ml-1 rounded-[6px] bg-[hsl(var(--near-brand))] px-1 text-[9px] font-medium text-[#171717]">
                         {chatUnread}
-
                       </span>
-
                     )}
-
                   </TabsTrigger>
-
                 ))}
-
               </TabsList>
 
               <TabsContent value="participants" className="flex min-h-0 flex-1 flex-col overflow-hidden">

@@ -1,4 +1,4 @@
-import { getAppBaseUrl, rewriteUrlOrigin } from "@/utils/app-url";
+import { getAppBaseUrl } from "@/utils/app-url";
 import { normalizeMeetingCode } from "@/utils/meeting-code";
 
 export { getAppBaseUrl } from "@/utils/app-url";

@@ -76,23 +76,23 @@ export type BadgeVariantProps = VariantProps<typeof badgeVariants>;
 
 export const controlBarButtonVariants = cva(
   [
-    "inline-flex items-center justify-center rounded-full transition-all duration-200",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+    "meeting-control-btn",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(158_100%_46%/0.45)] focus-visible:ring-offset-0",
     "disabled:pointer-events-none disabled:opacity-40",
     "motion-reduce:transition-none",
   ].join(" "),
   {
     variants: {
       variant: {
-        default: "bg-muted/80 text-foreground hover:bg-muted",
-        active: "bg-primary text-primary-foreground shadow-glow-sm",
-        danger: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        ghost: "bg-transparent text-foreground hover:bg-muted/60",
+        default: "",
+        active: "meeting-control-btn-active",
+        danger: "meeting-control-btn-off",
+        ghost: "bg-transparent hover:bg-white/10",
       },
       size: {
-        default: "h-11 w-11",
+        default: "h-10 w-10",
         sm: "h-9 w-9",
-        lg: "h-14 w-14",
+        lg: "h-12 w-12",
       },
     },
     defaultVariants: {

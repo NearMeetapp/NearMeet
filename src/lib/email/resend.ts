@@ -20,7 +20,7 @@ export async function sendEmailViaResend(payload: SendEmailPayload): Promise<Sen
   try {
     const resend = getResendClient();
     const result = await resend.emails.send({
-      from: env.RESEND_FROM_EMAIL,
+      from: env.RESEND_FROM_EMAIL ?? "NearMeet <meetings@localhost>",
       to: payload.to,
       subject: payload.subject,
       html: payload.html,
