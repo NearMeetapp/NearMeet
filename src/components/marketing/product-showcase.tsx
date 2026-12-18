@@ -18,11 +18,13 @@ const participants = [
   { id: "c", name: "Carol", handle: "carol.near", initials: "C", tone: "bg-[#3a4550]", speaking: false },
   { id: "d", name: "Dave", handle: "dave.near", initials: "D", tone: "bg-[#2f3438]", speaking: false },
   { id: "e", name: "Eve", handle: "eve.near", initials: "E", tone: "bg-[#36403c]", speaking: false },
-];
+] as const;
+
+const ACTIVE_SPEAKER = participants[0];
 
 export function ProductShowcase() {
   const reduceMotion = useReducedMotion();
-  const active = participants[0]!;
+  const active = ACTIVE_SPEAKER;
 
   return (
     <motion.div
