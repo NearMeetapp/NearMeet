@@ -1,20 +1,25 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Figtree, JetBrains_Mono } from "next/font/google";
 import type { Metadata } from "next";
 import { AppProviders } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import "@/styles/globals.css";
 
-const inter = Inter({
+/** near.com stack — Figtree at medium weight for display, never Inter/system. */
+const figtree = Figtree({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-figtree",
   display: "swap",
+  weight: ["300", "400", "500", "600", "700"],
+  adjustFontFallback: true,
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
   display: "swap",
+  weight: ["400", "500"],
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {
@@ -24,12 +29,18 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
+  icons: {
+    icon: [{ url: "/brand/icon.png", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+    shortcut: "/favicon.png",
+  },
   openGraph: {
     title: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     type: "website",
+    images: [{ url: "/brand/logo.png", width: 1200, height: 361, alt: "NearMeet" }],
   },
 };
 
@@ -43,7 +54,7 @@ export default function RootLayout({
       <body
         className={cn(
           "min-h-screen bg-background font-sans text-foreground antialiased",
-          inter.variable,
+          figtree.variable,
           jetbrainsMono.variable,
         )}
       >

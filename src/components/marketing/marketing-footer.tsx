@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BrandLogo } from "@/components/brand";
 import { siteConfig } from "@/config/site";
 
 const footerLinks = {
@@ -21,22 +22,22 @@ const footerLinks = {
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border/60 bg-muted/30">
-      <div className="marketing-container py-12 md:py-16">
+    <footer className="border-t border-white/10 bg-[#171717] text-white">
+      <div className="marketing-container py-14 md:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-1">
-            <Link href="/" className="font-semibold tracking-tight">
-              Near<span className="text-[hsl(var(--near-brand))]">Meet</span>
-            </Link>
-            <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              Professional video meetings with AI intelligence and optional on-chain verification.
+          <div>
+            <BrandLogo href="/" variant="wordmark" surface="dark" />
+            <p className="mt-4 max-w-[240px] text-[13.5px] leading-relaxed text-white/45">
+              Video meetings with wallet identity and optional on-chain verification.
             </p>
           </div>
 
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>
-              <h3 className="text-sm font-semibold">{title}</h3>
-              <ul className="mt-3 space-y-2">
+              <h3 className="text-[12px] font-medium uppercase tracking-[0.08em] text-white/35">
+                {title}
+              </h3>
+              <ul className="mt-3.5 space-y-2">
                 {links.map((link) => (
                   <li key={link.href}>
                     {"external" in link && link.external ? (
@@ -44,14 +45,14 @@ export function MarketingFooter() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        className="text-[13.5px] text-white/55 transition-colors hover:text-white"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        className="text-[13.5px] text-white/55 transition-colors hover:text-white"
                       >
                         {link.label}
                       </Link>
@@ -63,17 +64,13 @@ export function MarketingFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-8 sm:flex-row">
-          <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} {siteConfig.creator}. All rights reserved.
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-8 sm:flex-row sm:items-center">
+          <p className="text-[12.5px] text-white/35">
+            © {new Date().getFullYear()} {siteConfig.creator}
           </p>
-          <div className="flex gap-4 text-sm text-muted-foreground">
-            <span>LiveKit</span>
-            <span>·</span>
-            <span>NEAR</span>
-            <span>·</span>
-            <span>OpenAI</span>
-          </div>
+          <p className="text-[12.5px] text-white/35">
+            LiveKit · NEAR · optional AI
+          </p>
         </div>
       </div>
     </footer>

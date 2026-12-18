@@ -43,8 +43,14 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to generate nonce";
-    const status = message.includes("Rate limit") ? 429 : 500;
+    const raw = error instanceof Error ? error.message : "Failed to generate nonce";
+    const status = raw.includes("Rate limit") ? 429 : 500;
+    const isDb =
+      /database|prisma|postgres|credentials|P1000|P1001|P1017/i.test(raw) ||
+      (error as { name?: string })?.name === "PrismaClientInitializationError";
+    const message = isDb
+      ? "Database unavailable. Check DATABASE_URL / DIRECT_URL and that Postgres is running."
+      : raw;
     return NextResponse.json({ error: message }, { status });
   }
 }

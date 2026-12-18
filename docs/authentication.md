@@ -118,7 +118,7 @@ Unauthenticated users redirect to `/auth/loading?redirect=...`.
 ```env
 JWT_SECRET=                    # min 32 chars
 JWT_EXPIRES_IN=7d              # access token TTL
-NEXT_PUBLIC_NEAR_NETWORK=testnet
+NEXT_PUBLIC_NEAR_NETWORK=mainnet
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 RATE_LIMIT_MAX=100
 RATE_LIMIT_WINDOW_MS=60000

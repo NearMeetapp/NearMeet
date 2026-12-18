@@ -1,6 +1,6 @@
 import type { NearConfig, NearNetwork } from "@/types/near.types";
 
-const network = (process.env.NEXT_PUBLIC_NEAR_NETWORK ?? "testnet") as NearNetwork;
+const network = (process.env.NEXT_PUBLIC_NEAR_NETWORK ?? "mainnet") as NearNetwork;
 
 const NEAR_CONFIGS: Record<NearNetwork, NearConfig> = {
   testnet: {

@@ -30,7 +30,7 @@ export function WalletConnectButton({
     <LoadingButton
       variant={connected ? "outline" : "near"}
       loading={loading}
-      loadingText="Connecting..."
+      loadingText="Connecting…"
       onClick={connected ? onDisconnect : onConnect}
       aria-label={connected ? `Wallet connected: ${accountId}` : "Connect NEAR wallet"}
       className={cn("font-medium", className)}

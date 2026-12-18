@@ -24,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -112,11 +113,12 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
         aria-label="Dashboard navigation"
       >
         <div className={cn("flex h-14 items-center border-b px-4", collapsed && "justify-center px-2")}>
-          {!collapsed && (
-            <Link href="/dashboard" className="flex items-center gap-2 font-bold">
-              <span className="gradient-text">NearMeet</span>
-            </Link>
-          )}
+          <BrandLogo
+            href="/dashboard"
+            variant={collapsed ? "mark" : "wordmark"}
+            surface="auto"
+            className={cn(collapsed && "justify-center")}
+          />
           {!mobile && (
             <Button
               variant="ghost"
