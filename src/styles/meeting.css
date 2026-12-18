@@ -1,0 +1,177 @@
+/**
+ * Meeting room chrome — aligned with dashboard + near.com
+ * Figtree medium, ink surfaces, signal green accents. No Inter/pill clutter.
+ */
+
+@layer components {
+  .meeting-chrome {
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1,
+      "ss01" 1;
+    letter-spacing: -0.008em;
+  }
+
+  .meeting-header {
+    @apply sticky top-0 z-50 flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3 sm:px-5;
+    background: hsl(0 0% 6% / 0.88);
+    border-color: hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .dark .meeting-header,
+  .meeting-chrome .meeting-header {
+    background: hsl(0 0% 6% / 0.92);
+  }
+
+  .meeting-title {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  .meeting-breadcrumb {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: hsl(0 0% 100% / 0.4);
+  }
+
+  .meeting-code {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: hsl(0 0% 100% / 0.45);
+  }
+
+  .meeting-status-pill {
+    @apply inline-flex items-center gap-1.5 rounded-[8px] px-2 py-0.5 text-[11px] font-medium tracking-[-0.01em];
+  }
+
+  .meeting-status-connected {
+    background: hsl(158 100% 46% / 0.12);
+    color: hsl(158 100% 62%);
+    border: 1px solid hsl(158 100% 46% / 0.28);
+  }
+
+  .meeting-status-live {
+    background: hsl(2 70% 48% / 0.12);
+    color: hsl(2 80% 68%);
+    border: 1px solid hsl(2 70% 48% / 0.28);
+  }
+
+  .meeting-status-muted {
+    background: hsl(0 0% 100% / 0.06);
+    color: hsl(0 0% 100% / 0.55);
+    border: 1px solid hsl(0 0% 100% / 0.08);
+  }
+
+  .meeting-status-warn {
+    background: hsl(38 92% 50% / 0.12);
+    color: hsl(38 95% 65%);
+    border: 1px solid hsl(38 92% 50% / 0.25);
+  }
+
+  .meeting-control-bar {
+    @apply mx-auto flex max-w-3xl items-center justify-between gap-2 border px-3 py-2 sm:px-4 sm:py-2.5;
+    border-radius: 14px;
+    background: hsl(0 0% 9% / 0.94);
+    border-color: hsl(0 0% 100% / 0.1);
+    box-shadow: 0 12px 40px hsl(0 0% 0% / 0.45);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .meeting-control-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-[10px] transition-colors;
+    background: hsl(0 0% 100% / 0.06);
+    color: hsl(0 0% 98%);
+  }
+
+  .meeting-control-btn:hover {
+    background: hsl(0 0% 100% / 0.1);
+  }
+
+  .meeting-control-btn-off {
+    background: hsl(2 70% 48% / 0.18);
+    color: hsl(2 80% 72%);
+  }
+
+  .meeting-control-btn-off:hover {
+    background: hsl(2 70% 48% / 0.28);
+  }
+
+  .meeting-control-btn-active {
+    background: hsl(158 100% 46% / 0.2);
+    color: hsl(158 100% 62%);
+    box-shadow: none;
+  }
+
+  .meeting-leave-btn {
+    @apply inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-medium tracking-[-0.01em];
+    background: hsl(2 70% 48%);
+    color: white;
+  }
+
+  .meeting-leave-btn:hover {
+    background: hsl(2 70% 42%);
+  }
+
+  .meeting-panel {
+    @apply flex h-full w-full max-w-sm flex-col border-l lg:max-w-xs;
+    background: hsl(0 0% 7% / 0.96);
+    border-color: hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .meeting-panel-header {
+    @apply flex items-center justify-between border-b px-4 py-3;
+    border-color: hsl(0 0% 100% / 0.08);
+  }
+
+  .meeting-panel-title {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .meeting-tabs {
+    @apply mx-4 mt-3 grid w-auto gap-1 rounded-[10px] p-1;
+    background: hsl(0 0% 100% / 0.04);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    .meeting-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .meeting-tab {
+    @apply rounded-[8px] px-2 py-1.5 text-[11px] font-medium tracking-[-0.01em] text-white/45;
+  }
+
+  .meeting-tab[data-state="active"] {
+    background: hsl(0 0% 100% / 0.08);
+    color: hsl(0 0% 98%);
+  }
+
+  .meeting-host-badge {
+    @apply rounded-[6px] px-1.5 py-0.5 text-[10px] font-medium tracking-[-0.01em];
+    background: hsl(158 100% 46% / 0.18);
+    color: hsl(158 100% 62%);
+    border: 1px solid hsl(158 100% 46% / 0.3);
+  }
+
+  .meeting-stage-bg {
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -10%, hsl(158 100% 46% / 0.08), transparent 55%),
+      hsl(0 0% 4%);
+  }
+}

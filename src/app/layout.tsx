@@ -1,25 +1,27 @@
-import { Figtree, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import type { Metadata } from "next";
 import { AppProviders } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import "@/styles/globals.css";
 
-/** near.com stack — Figtree at medium weight for display, never Inter/system. */
-const figtree = Figtree({
-  subsets: ["latin"],
+/**
+ * Self-hosted fonts (next/font/local) — avoids flaky Google Fonts fetches on Vercel
+ * that crash next/font/google with: Cannot read properties of null (reading '1').
+ * Figtree matches near.com; JetBrains Mono for codes/wallets.
+ */
+const figtree = localFont({
+  src: "../fonts/figtree-latin-wght-normal.woff2",
   variable: "--font-figtree",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-  adjustFontFallback: true,
+  weight: "300 700",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: "../fonts/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-jetbrains",
   display: "swap",
-  weight: ["400", "500"],
-  adjustFontFallback: true,
+  weight: "400 500",
 });
 
 export const metadata: Metadata = {

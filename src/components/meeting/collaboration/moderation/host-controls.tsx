@@ -57,7 +57,7 @@ export const RaiseHandButton = memo(function RaiseHandButton({
       type="button"
       variant={isRaised ? "secondary" : "ghost"}
       size="icon"
-      className={cn("rounded-full", className)}
+      className={cn("meeting-control-btn", isRaised && "meeting-control-btn-active", className)}
       onClick={onToggle}
       aria-label={isRaised ? "Lower hand" : "Raise hand"}
       aria-pressed={isRaised}
@@ -75,12 +75,17 @@ export interface RaiseHandQueueProps {
 export const RaiseHandQueue = memo(function RaiseHandQueue({ queue, className }: RaiseHandQueueProps) {
   if (queue.length === 0) return null;
   return (
-    <div className={cn("border-b border-glass-border/50 p-3", className)}>
-      <p className="mb-2 text-xs font-medium">Raised hands ({queue.length})</p>
+    <div className={cn("border-b border-white/10 p-3", className)}>
+      <p className="mb-2 text-[11px] font-medium tracking-[-0.01em] text-white/55">
+        Raised hands ({queue.length})
+      </p>
       <ul className="space-y-1">
         {queue.map((h) => (
-          <li key={h.identity} className="flex items-center gap-2 text-xs">
-            <UserCheck className="h-3 w-3" />
+          <li
+            key={h.identity}
+            className="flex items-center gap-2 text-[12px] font-medium tracking-[-0.015em] text-white/85"
+          >
+            <UserCheck className="h-3 w-3 text-[hsl(var(--near-brand))]" />
             {h.displayName}
           </li>
         ))}

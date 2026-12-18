@@ -66,29 +66,36 @@ export const ParticipantCard = memo(function ParticipantCard({
     <>
       <div
         className={cn(
-          "flex items-center gap-2 rounded-lg p-2 hover:bg-muted/50",
-          p.isSpeaking && "ring-1 ring-success/50",
+          "flex items-center gap-2.5 rounded-[10px] p-2 transition-colors hover:bg-white/[0.04]",
+          p.isSpeaking && "ring-1 ring-[hsl(158_100%_46%/0.35)]",
           className,
         )}
       >
         <div className="relative">
-          <Avatar className="h-9 w-9">
-            <AvatarFallback className="text-xs">
+          <Avatar className="h-9 w-9 rounded-[10px]">
+            <AvatarFallback className="rounded-[10px] bg-white/10 text-[11px] font-medium tracking-[-0.02em]">
               {p.walletAddress?.slice(0, 2).toUpperCase() ?? p.displayName.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <PresenceIndicator status={presenceStatus} className="absolute -bottom-0.5 -right-0.5 ring-2 ring-background" />
+          <PresenceIndicator
+            status={presenceStatus}
+            className="absolute -bottom-0.5 -right-0.5 ring-2 ring-[#121212]"
+          />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1">
-            <span className="truncate text-sm font-medium">{p.displayName}</span>
-            {p.isLocal && <span className="text-[10px] text-muted-foreground">(You)</span>}
+            <span className="truncate text-[13px] font-medium tracking-[-0.02em] text-white">
+              {p.displayName}
+            </span>
+            {p.isLocal && <span className="text-[10px] text-white/40">(You)</span>}
             <RoleBadge role={p.role} />
             {p.isHandRaised && <Hand className="h-3 w-3 text-warning" aria-label="Hand raised" />}
-            {p.isPinned && <Pin className="h-3 w-3 text-muted-foreground" />}
+            {p.isPinned && <Pin className="h-3 w-3 text-white/40" />}
           </div>
           {p.walletAddress && (
-            <p className="truncate text-[10px] text-muted-foreground">{p.walletAddress}</p>
+            <p className="truncate font-mono text-[10px] tracking-wide text-white/35">
+              {p.walletAddress}
+            </p>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">

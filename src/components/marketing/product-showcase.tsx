@@ -22,7 +22,7 @@ const participants = [
 
 export function ProductShowcase() {
   const reduceMotion = useReducedMotion();
-  const active = participants[0];
+  const active = participants[0]!;
 
   return (
     <motion.div

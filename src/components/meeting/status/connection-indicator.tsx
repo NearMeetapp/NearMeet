@@ -8,11 +8,11 @@ const STATUS_CONFIG: Record<
   MeetingConnectionState,
   { label: string; className: string; pulse?: boolean }
 > = {
-  connected: { label: "Connected", className: "bg-success text-success-foreground" },
-  connecting: { label: "Connecting", className: "bg-warning/80 text-warning-foreground", pulse: true },
-  reconnecting: { label: "Reconnecting", className: "bg-warning text-warning-foreground", pulse: true },
-  signal_reconnecting: { label: "Reconnecting", className: "bg-warning text-warning-foreground", pulse: true },
-  disconnected: { label: "Offline", className: "bg-muted text-muted-foreground" },
+  connected: { label: "Connected", className: "meeting-status-connected" },
+  connecting: { label: "Connecting", className: "meeting-status-warn", pulse: true },
+  reconnecting: { label: "Reconnecting", className: "meeting-status-warn", pulse: true },
+  signal_reconnecting: { label: "Reconnecting", className: "meeting-status-warn", pulse: true },
+  disconnected: { label: "Offline", className: "meeting-status-muted" },
 };
 
 export const ConnectionIndicator = memo(function ConnectionIndicator({
@@ -27,11 +27,7 @@ export const ConnectionIndicator = memo(function ConnectionIndicator({
     <span
       role="status"
       aria-live="polite"
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
-        config.className,
-        className,
-      )}
+      className={cn("meeting-status-pill", config.className, className)}
     >
       <span
         className={cn("h-1.5 w-1.5 rounded-full bg-current", config.pulse && "animate-pulse")}
@@ -44,13 +40,8 @@ export const ConnectionIndicator = memo(function ConnectionIndicator({
 
 export const LiveIndicator = memo(function LiveIndicator({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-semibold text-destructive",
-        className,
-      )}
-    >
-      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" aria-hidden />
+    <span className={cn("meeting-status-pill meeting-status-live", className)}>
+      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" aria-hidden />
       LIVE
     </span>
   );
@@ -68,15 +59,11 @@ export const MeetingStatusBadge = memo(function MeetingStatusBadge({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {status && (
-        <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize text-muted-foreground">
+        <span className="meeting-status-pill meeting-status-muted capitalize">
           {status.toLowerCase()}
         </span>
       )}
-      {locked && (
-        <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
-          Locked
-        </span>
-      )}
+      {locked && <span className="meeting-status-pill meeting-status-warn">Locked</span>}
     </div>
   );
 });
