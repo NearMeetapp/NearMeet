@@ -15,12 +15,27 @@ const globalForPrisma = globalThis as unknown as {
   prisma: ReturnType<typeof createPrismaClient> | undefined;
 };
 
+function resolveDatabaseUrl(): string {
+  const raw = process.env.DATABASE_URL?.trim();
+  if (!raw) {
+    // Match env.ts build placeholder — real runtime traffic still needs Supabase set in Vercel.
+    return "postgresql://postgres:postgres@127.0.0.1:5432/nearmeet?schema=public";
+  }
+  if (
+    (raw.startsWith('"') && raw.endsWith('"')) ||
+    (raw.startsWith("'") && raw.endsWith("'"))
+  ) {
+    return raw.slice(1, -1);
+  }
+  return raw;
+}
+
 function createPrismaClient() {
   const baseClient = new PrismaClient({
     log: getPrismaLogLevels(),
     datasources: {
       db: {
-        url: process.env.DATABASE_URL,
+        url: resolveDatabaseUrl(),
       },
     },
   });

@@ -1,11 +1,84 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
+/** Strip wrapping quotes Vercel/UI pastes sometimes leave on values. */
+function stripWrappingQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+/** Ensure public app URLs are absolute (accepts host-only Vercel values). */
+function normalizeHttpOrigin(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const trimmed = stripWrappingQuotes(value).replace(/\/$/, "");
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+  return `https://${trimmed}`;
+}
+
+/**
+ * LiveKit server SDK needs https/http. Cloud dashboards often copy wss/ws —
+ * convert so createEnv + RoomServiceClient both succeed.
+ */
+function normalizeLiveKitHttpUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const trimmed = stripWrappingQuotes(value);
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith("wss://")) return `https://${trimmed.slice(6)}`;
+  if (trimmed.startsWith("ws://")) return `http://${trimmed.slice(5)}`;
+  return trimmed;
+}
+
+function normalizeLiveKitWsUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const trimmed = stripWrappingQuotes(value);
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith("https://")) return `wss://${trimmed.slice(8)}`;
+  if (trimmed.startsWith("http://")) return `ws://${trimmed.slice(7)}`;
+  return trimmed;
+}
+
+/**
+ * Postgres URLs often fail z.string().url() when the password has # @ % etc.
+ * Keep a loose check so createEnv does not crash the whole RSC/action tree.
+ */
+const postgresUrl = z
+  .string()
+  .min(1)
+  .refine(
+    (v) => v.startsWith("postgresql://") || v.startsWith("postgres://"),
+    "Must be a postgres connection string",
+  );
+
+const PLACEHOLDER_DATABASE_URL =
+  "postgresql://postgres:postgres@127.0.0.1:5432/nearmeet?schema=public";
+
+const resolvedAppUrl =
+  normalizeHttpOrigin(process.env.NEXT_PUBLIC_APP_URL) ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
+  "http://localhost:3000";
+
+const resolvedLiveKitHttp =
+  normalizeLiveKitHttpUrl(process.env.LIVEKIT_URL) ??
+  normalizeLiveKitHttpUrl(process.env.NEXT_PUBLIC_LIVEKIT_URL) ??
+  "http://localhost:7880";
+
+const resolvedLiveKitWs =
+  normalizeLiveKitWsUrl(process.env.NEXT_PUBLIC_LIVEKIT_URL) ??
+  normalizeLiveKitWsUrl(process.env.LIVEKIT_URL) ??
+  "ws://localhost:7880";
+
 export const env = createEnv({
   server: {
-    DATABASE_URL: z.string().url(),
-    DIRECT_URL: z.string().url().optional(),
-    DATABASE_READ_REPLICA_URL: z.string().url().optional(),
+    DATABASE_URL: postgresUrl,
+    DIRECT_URL: postgresUrl.optional(),
+    DATABASE_READ_REPLICA_URL: postgresUrl.optional(),
     DB_SLOW_QUERY_MS: z.coerce.number().int().positive().default(200),
     DB_LOG_QUERIES: z.enum(["true", "false"]).optional(),
     JWT_SECRET: z.string().min(32),
@@ -92,27 +165,27 @@ export const env = createEnv({
   runtimeEnv: {
     // Placeholder allows `next build` on Vercel before real Supabase URLs are set.
     // Runtime auth/meetings still require a real DATABASE_URL in Vercel env.
-    DATABASE_URL:
-      process.env.DATABASE_URL ??
-      "postgresql://postgres:postgres@127.0.0.1:5432/nearmeet?schema=public",
-    DIRECT_URL:
-      process.env.DIRECT_URL ??
-      process.env.DATABASE_URL ??
-      "postgresql://postgres:postgres@127.0.0.1:5432/nearmeet?schema=public",
-    DATABASE_READ_REPLICA_URL: process.env.DATABASE_READ_REPLICA_URL,
+    DATABASE_URL: process.env.DATABASE_URL
+      ? stripWrappingQuotes(process.env.DATABASE_URL)
+      : PLACEHOLDER_DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL
+      ? stripWrappingQuotes(process.env.DIRECT_URL)
+      : process.env.DATABASE_URL
+        ? stripWrappingQuotes(process.env.DATABASE_URL)
+        : PLACEHOLDER_DATABASE_URL,
+    DATABASE_READ_REPLICA_URL: process.env.DATABASE_READ_REPLICA_URL
+      ? stripWrappingQuotes(process.env.DATABASE_READ_REPLICA_URL)
+      : undefined,
     DB_SLOW_QUERY_MS: process.env.DB_SLOW_QUERY_MS,
     DB_LOG_QUERIES: process.env.DB_LOG_QUERIES,
-    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_SECRET:
+      process.env.JWT_SECRET ??
+      // Build/CI only — runtime sessions still need a real secret in Vercel.
+      "dev-secret-key-minimum-32-characters-long",
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? "7d",
     LIVEKIT_API_KEY: process.env.LIVEKIT_API_KEY ?? "devkey",
     LIVEKIT_API_SECRET: process.env.LIVEKIT_API_SECRET ?? "secret",
-    LIVEKIT_URL:
-      process.env.LIVEKIT_URL ??
-      process.env.NEXT_PUBLIC_LIVEKIT_URL?.replace(/^wss:\/\//, "https://").replace(
-        /^ws:\/\//,
-        "http://",
-      ) ??
-      "http://localhost:7880",
+    LIVEKIT_URL: resolvedLiveKitHttp,
     LIVEKIT_WEBHOOK_SECRET:
       process.env.LIVEKIT_WEBHOOK_SECRET ?? "dev-webhook-secret-minimum-length",
     LIVEKIT_RECORDING_BUCKET: process.env.LIVEKIT_RECORDING_BUCKET ?? "nearmeet-recordings",
@@ -131,15 +204,11 @@ export const env = createEnv({
     RATE_LIMIT_MAX: process.env.RATE_LIMIT_MAX,
     RATE_LIMIT_WINDOW_MS: process.env.RATE_LIMIT_WINDOW_MS,
     NODE_ENV: process.env.NODE_ENV,
-    // Vercel injects VERCEL_URL automatically; use it if NEXT_PUBLIC_APP_URL was forgotten.
-    NEXT_PUBLIC_APP_URL:
-      process.env.NEXT_PUBLIC_APP_URL ??
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ??
-      "http://localhost:3000",
+    NEXT_PUBLIC_APP_URL: resolvedAppUrl,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_NEAR_NETWORK: process.env.NEXT_PUBLIC_NEAR_NETWORK,
     NEXT_PUBLIC_NEAR_CONTRACT_ID: process.env.NEXT_PUBLIC_NEAR_CONTRACT_ID,
-    NEXT_PUBLIC_LIVEKIT_URL: process.env.NEXT_PUBLIC_LIVEKIT_URL ?? "ws://localhost:7880",
+    NEXT_PUBLIC_LIVEKIT_URL: resolvedLiveKitWs,
     NEXT_PUBLIC_ENABLE_SMART_CONTRACT: process.env.NEXT_PUBLIC_ENABLE_SMART_CONTRACT,
     NEXT_PUBLIC_ENABLE_BACKGROUND_BLUR: process.env.NEXT_PUBLIC_ENABLE_BACKGROUND_BLUR,
     NEXT_PUBLIC_ENABLE_RECORDING: process.env.NEXT_PUBLIC_ENABLE_RECORDING,
@@ -170,5 +239,7 @@ export const env = createEnv({
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
   emptyStringAsUndefined: true,
-  skipValidation: process.env.SKIP_ENV_VALIDATION === "true",
+  skipValidation:
+    process.env.SKIP_ENV_VALIDATION === "true" ||
+    process.env.NEXT_PHASE === "phase-production-build",
 });

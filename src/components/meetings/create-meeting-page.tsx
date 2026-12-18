@@ -81,7 +81,11 @@ export function CreateMeetingPageContent() {
       toast.success(asDraft ? "Draft saved" : "Meeting created");
       if (result.redirect) router.push(result.redirect);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Failed to create meeting";
+      const raw = e instanceof Error ? e.message : "Failed to create meeting";
+      const msg =
+        /Server Components render|digest property|Invalid environment variables/i.test(raw)
+          ? "Server misconfigured. Check Vercel env: DATABASE_URL, JWT_SECRET (≥32 chars), LIVEKIT_URL (https://…), NEXT_PUBLIC_LIVEKIT_URL (wss://…), NEXT_PUBLIC_APP_URL."
+          : raw;
       setError(msg);
       toast.error(msg);
     }
