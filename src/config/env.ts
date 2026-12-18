@@ -90,8 +90,15 @@ export const env = createEnv({
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
   },
   runtimeEnv: {
-    DATABASE_URL: process.env.DATABASE_URL,
-    DIRECT_URL: process.env.DIRECT_URL,
+    // Placeholder allows `next build` on Vercel before real Supabase URLs are set.
+    // Runtime auth/meetings still require a real DATABASE_URL in Vercel env.
+    DATABASE_URL:
+      process.env.DATABASE_URL ??
+      "postgresql://postgres:postgres@127.0.0.1:5432/nearmeet?schema=public",
+    DIRECT_URL:
+      process.env.DIRECT_URL ??
+      process.env.DATABASE_URL ??
+      "postgresql://postgres:postgres@127.0.0.1:5432/nearmeet?schema=public",
     DATABASE_READ_REPLICA_URL: process.env.DATABASE_READ_REPLICA_URL,
     DB_SLOW_QUERY_MS: process.env.DB_SLOW_QUERY_MS,
     DB_LOG_QUERIES: process.env.DB_LOG_QUERIES,
