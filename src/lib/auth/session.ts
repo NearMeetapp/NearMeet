@@ -64,7 +64,7 @@ export async function verifyAccessToken(token: string): Promise<SessionTokenPayl
       walletAddress: String(payload.walletAddress ?? ""),
       displayName: payload.displayName ? String(payload.displayName) : null,
       profileImage: payload.profileImage ? String(payload.profileImage) : null,
-      network: String(payload.network ?? "testnet"),
+      network: String(payload.network ?? "mainnet"),
       type: "access",
     };
   } catch {

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LiveStatusDot } from "@/components/meeting/live-status-dot";
 import { cn } from "@/lib/utils";
+import { MEETING_CODE_PLACEHOLDER } from "@/utils/meeting-code";
 
 export interface JoinMeetingCardProps extends React.HTMLAttributes<HTMLDivElement> {
   code?: string;
@@ -55,7 +56,7 @@ export function JoinMeetingCard({
           <Label htmlFor="meeting-code">Meeting Code</Label>
           <Input
             id="meeting-code"
-            placeholder="XXXXX-XXXX"
+            placeholder={MEETING_CODE_PLACEHOLDER}
             value={code}
             onChange={(e) => onCodeChange?.(e.target.value.toUpperCase())}
             className="glass-input font-mono uppercase tracking-widest"

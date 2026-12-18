@@ -15,11 +15,11 @@ const STATUS_CONFIG: Record<
   { label: string; color: string; pulse?: boolean }
 > = {
   disconnected: { label: "Disconnected", color: "text-muted-foreground" },
-  connecting: { label: "Connecting...", color: "text-amber-500", pulse: true },
-  connected: { label: "Connected", color: "text-blue-500" },
-  signing: { label: "Awaiting signature...", color: "text-amber-500", pulse: true },
-  authenticating: { label: "Authenticating...", color: "text-amber-500", pulse: true },
-  authenticated: { label: "Authenticated", color: "text-green-500" },
+  connecting: { label: "Connecting…", color: "text-muted-foreground", pulse: true },
+  connected: { label: "Connected", color: "text-foreground" },
+  signing: { label: "Awaiting signature…", color: "text-muted-foreground", pulse: true },
+  authenticating: { label: "Authenticating…", color: "text-muted-foreground", pulse: true },
+  authenticated: { label: "Authenticated", color: "text-[hsl(var(--near-brand))]" },
   error: { label: "Error", color: "text-destructive" },
 };
 

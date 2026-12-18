@@ -29,7 +29,7 @@ export function BlockchainSection({
   onChain,
   onSynced,
 }: BlockchainSectionProps) {
-  const { accountId, selector, isConnected } = useWallet();
+  const { accountId, wallet, isConnected } = useWallet();
   const [loading, setLoading] = React.useState(false);
   const [localOnChain, setLocalOnChain] = React.useState(onChain ?? null);
 
@@ -55,7 +55,7 @@ export function BlockchainSection({
   }
 
   const registerOnChain = async () => {
-    if (!selector || !accountId) {
+    if (!wallet || !accountId) {
       toast.error("Connect your NEAR wallet first");
       return;
     }
@@ -67,7 +67,7 @@ export function BlockchainSection({
     setLoading(true);
     try {
       const { call } = await createMeetingOnChain({ meetingId });
-      const { transactionHash } = await signContractCall(selector, accountId, call);
+      const { transactionHash } = await signContractCall(wallet, accountId, call);
       const syncResult = await syncMeeting({
         meetingId,
         transactionHash,

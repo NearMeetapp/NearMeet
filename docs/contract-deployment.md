@@ -31,8 +31,8 @@ near call nearmeet.testnet new '{"owner": "nearmeet.testnet"}' --accountId nearm
 Add to `.env.local`:
 
 ```env
-NEXT_PUBLIC_NEAR_NETWORK=testnet
-NEXT_PUBLIC_NEAR_CONTRACT_ID=nearmeet.testnet
+NEXT_PUBLIC_NEAR_NETWORK=mainnet
+NEXT_PUBLIC_NEAR_CONTRACT_ID=nearmeet.near
 NEXT_PUBLIC_ENABLE_SMART_CONTRACT=true
 NEAR_PRIVATE_KEY=ed25519:...   # optional, for server-side calls
 ```

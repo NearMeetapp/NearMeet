@@ -73,7 +73,7 @@ pnpm db:migrate:deploy
 JWT_SECRET=generate-a-random-string-at-least-32-characters
 JWT_EXPIRES_IN=7d
 NEXT_PUBLIC_APP_URL=https://your-app.vercel.app
-NEXT_PUBLIC_NEAR_NETWORK=testnet
+NEXT_PUBLIC_NEAR_NETWORK=mainnet
 ```
 
 No smart contract is required for basic sign-in. Keep:

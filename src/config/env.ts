@@ -18,8 +18,8 @@ export const env = createEnv({
     LIVEKIT_RECORDING_REGION: z.string().min(1),
     LIVEKIT_RECORDING_ACCESS_KEY: z.string().min(1),
     LIVEKIT_RECORDING_SECRET_KEY: z.string().min(1),
-    RESEND_API_KEY: z.string().min(1),
-    RESEND_FROM_EMAIL: z.string().min(3),
+    RESEND_API_KEY: z.string().min(1).optional(),
+    RESEND_FROM_EMAIL: z.string().min(3).optional(),
     OPENAI_API_KEY: z.string().optional(),
     OPENAI_MODEL: z.string().default("gpt-4o-mini"),
     AI_ENABLED: z
@@ -54,7 +54,7 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
     NEXT_PUBLIC_APP_NAME: z.string().min(1).default("NearMeet"),
-    NEXT_PUBLIC_NEAR_NETWORK: z.enum(["testnet", "mainnet"]).default("testnet"),
+    NEXT_PUBLIC_NEAR_NETWORK: z.enum(["testnet", "mainnet"]).default("mainnet"),
     NEXT_PUBLIC_NEAR_CONTRACT_ID: z.string().optional(),
     NEXT_PUBLIC_LIVEKIT_URL: z.string().url(),
     NEXT_PUBLIC_ENABLE_SMART_CONTRACT: z
@@ -112,8 +112,8 @@ export const env = createEnv({
     LIVEKIT_RECORDING_REGION: process.env.LIVEKIT_RECORDING_REGION ?? "us-east-1",
     LIVEKIT_RECORDING_ACCESS_KEY: process.env.LIVEKIT_RECORDING_ACCESS_KEY ?? "dev",
     LIVEKIT_RECORDING_SECRET_KEY: process.env.LIVEKIT_RECORDING_SECRET_KEY ?? "dev",
-    RESEND_API_KEY: process.env.RESEND_API_KEY,
-    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+    RESEND_API_KEY: process.env.RESEND_API_KEY ?? "re_dev_placeholder",
+    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL ?? "NearMeet <meetings@localhost>",
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     OPENAI_MODEL: process.env.OPENAI_MODEL,
     AI_ENABLED: process.env.AI_ENABLED,

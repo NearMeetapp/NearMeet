@@ -2,158 +2,139 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar, ChevronDown, LogIn, ShieldCheck, Video } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { MEETING_CODE_PLACEHOLDER } from "@/utils/meeting-code";
 
 function authRedirect(path: string) {
   return `/auth/loading?redirect=${encodeURIComponent(path)}`;
 }
 
+type Mode = "start" | "join" | "verify";
+
+const modes: { id: Mode; label: string; hint: string }[] = [
+  { id: "start", label: "New meeting", hint: "Start an instant room" },
+  { id: "join", label: "Join", hint: "Enter a meeting code" },
+  { id: "verify", label: "Verify", hint: "Check on-chain proof" },
+];
+
 export function MeetingEntryHub({ className }: { className?: string }) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
+  const [mode, setMode] = React.useState<Mode>("start");
   const [code, setCode] = React.useState("");
-  const [verifyCode, setVerifyCode] = React.useState("");
 
   const go = (path: string) => {
-    if (isAuthenticated) {
-      router.push(path);
-    } else {
-      router.push(authRedirect(path));
-    }
+    if (isAuthenticated) router.push(path);
+    else router.push(authRedirect(path));
   };
 
-  const handleJoin = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = code.trim().toUpperCase();
+    if (mode === "start") {
+      go("/create-meeting?type=instant");
+      return;
+    }
     if (!trimmed) return;
-    go(`/join-meeting?code=${encodeURIComponent(trimmed)}`);
-  };
-
-  const handleVerify = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = verifyCode.trim().toUpperCase();
-    if (!trimmed) return;
-    router.push(`/verify?code=${encodeURIComponent(trimmed)}`);
+    if (mode === "join") go(`/join-meeting?code=${encodeURIComponent(trimmed)}`);
+    else router.push(`/verify?code=${encodeURIComponent(trimmed)}`);
   };
 
   return (
-    <div className={cn("grid gap-4 md:grid-cols-3", className)}>
-      <Card variant="elevated" className="elevated-card-interactive">
-        <CardHeader className="pb-3">
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Video className="h-5 w-5" />
-          </div>
-          <CardTitle className="text-lg">Start a meeting</CardTitle>
-          <CardDescription>Instant or scheduled — HD video with one click</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <Button className="w-full" onClick={() => go("/create-meeting?type=instant")}>
-            New meeting
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="w-full">
-                More options
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="w-56">
-              <DropdownMenuItem onClick={() => go("/create-meeting?type=scheduled")}>
-                <Calendar className="mr-2 h-4 w-4" />
-                Schedule for later
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => go("/dashboard/meetings/templates")}>
-                Use a template
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardContent>
-      </Card>
+    <div
+      className={cn(
+        "overflow-hidden rounded-[16px] border border-[#d4d4d4] bg-white dark:border-white/10 dark:bg-[#141414]",
+        className,
+      )}
+    >
+      <div
+        className="grid grid-cols-3 border-b border-[#e5e5e5] dark:border-white/10"
+        role="tablist"
+        aria-label="Meeting actions"
+      >
+        {modes.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="tab"
+            aria-selected={mode === m.id}
+            onClick={() => {
+              setMode(m.id);
+              setCode("");
+            }}
+            className={cn(
+              "relative px-3 py-3.5 text-center text-[13px] font-medium transition-colors sm:py-4 sm:text-[14px]",
+              mode === m.id
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {m.label}
+            {mode === m.id && (
+              <span className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-[hsl(var(--near-brand))] sm:inset-x-6" />
+            )}
+          </button>
+        ))}
+      </div>
 
-      <Card variant="elevated" className="elevated-card-interactive">
-        <CardHeader className="pb-3">
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <LogIn className="h-5 w-5" />
-          </div>
-          <CardTitle className="text-lg">Join a meeting</CardTitle>
-          <CardDescription>Enter the code shared by your host</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleJoin} className="space-y-3">
-            <div className="space-y-2">
-              <Label htmlFor="join-code" className="sr-only">
-                Meeting code
-              </Label>
-              <Input
-                id="join-code"
-                placeholder="XXXXX-XXXX"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="font-mono uppercase tracking-widest"
-                autoComplete="off"
-              />
-            </div>
-            <Button type="submit" variant="outline" className="w-full" disabled={!code.trim()}>
-              Join
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      <form onSubmit={onSubmit} className="space-y-4 p-5 sm:p-6">
+        <p className="text-[14px] text-muted-foreground">
+          {modes.find((m) => m.id === mode)?.hint}
+        </p>
 
-      <Card variant="elevated" className="elevated-card-interactive border-[hsl(var(--near-brand)/0.2)]">
-        <CardHeader className="pb-3">
-          <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--near-brand)/0.1)] text-[hsl(var(--near-brand))]">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <CardTitle className="text-lg">Verify a meeting</CardTitle>
-          <CardDescription>Check on-chain proof of meeting metadata</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleVerify} className="space-y-3">
-            <div className="space-y-2">
-              <Label htmlFor="verify-code" className="sr-only">
-                Meeting code to verify
-              </Label>
-              <Input
-                id="verify-code"
-                placeholder="XXXXX-XXXX"
-                value={verifyCode}
-                onChange={(e) => setVerifyCode(e.target.value.toUpperCase())}
-                className="font-mono uppercase tracking-widest"
-                autoComplete="off"
-              />
-            </div>
+        {mode === "start" ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button
               type="submit"
-              variant="outline"
-              className="w-full border-[hsl(var(--near-brand)/0.3)] hover:bg-[hsl(var(--near-brand)/0.05)]"
-              disabled={!verifyCode.trim()}
+              className="h-11 flex-1 rounded-[10px] bg-[#171717] text-[14px] font-medium text-white hover:bg-black dark:bg-white dark:text-[#171717]"
             >
-              Verify
+              Start instant meeting
+              <ArrowRight className="ml-1 h-4 w-4" />
             </Button>
-          </form>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Optional NEAR verification —{" "}
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 rounded-[10px] border-[#d4d4d4] text-[14px] dark:border-white/15"
+              onClick={() => go("/create-meeting?type=scheduled")}
+            >
+              Schedule instead
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Input
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder={MEETING_CODE_PLACEHOLDER}
+              className="h-11 flex-1 rounded-[10px] border-[#d4d4d4] font-mono text-[14px] uppercase tracking-[0.18em] dark:border-white/15"
+              autoComplete="off"
+              aria-label={mode === "join" ? "Meeting code" : "Verification code"}
+            />
+            <Button
+              type="submit"
+              disabled={!code.trim()}
+              className="h-11 rounded-[10px] bg-[#171717] px-6 text-[14px] font-medium text-white hover:bg-black disabled:opacity-40 dark:bg-white dark:text-[#171717]"
+            >
+              {mode === "join" ? "Join meeting" : "Verify"}
+            </Button>
+          </div>
+        )}
+
+        {mode === "verify" && (
+          <p className="text-[12px] text-muted-foreground">
+            Optional proof of meeting metadata.{" "}
             <Link href="/verify" className="underline underline-offset-2 hover:text-foreground">
               Learn more
             </Link>
           </p>
-        </CardContent>
-      </Card>
+        )}
+      </form>
     </div>
   );
 }

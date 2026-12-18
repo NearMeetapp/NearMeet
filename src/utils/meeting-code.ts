@@ -3,6 +3,9 @@ import { getAppBaseUrl } from "@/utils/app-url";
 
 const CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+/** Example shown in join/verify inputs (matches real code format). */
+export const MEETING_CODE_PLACEHOLDER = "7FH3K-9DLS";
+
 /**
  * Generates a human-readable meeting code in format: XXXXX-XXXX
  * Example: 7FH3K-9DLS

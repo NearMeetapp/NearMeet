@@ -57,7 +57,8 @@ export function HostChecklistPage({ meetingId }: HostChecklistPageProps) {
   };
 
   const progress = Math.round((completed.size / CHECKS.length) * 100);
-  const allReady = completed.size === CHECKS.length;
+  // Checks are optional for now — host can enter without completing them.
+  const canEnter = !!meeting;
 
   return (
     <div className="page-container max-w-2xl space-y-6 py-6 md:py-8">
@@ -72,6 +73,9 @@ export function HostChecklistPage({ meetingId }: HostChecklistPageProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <Progress value={progress} aria-label="Checklist progress" />
+          <p className="text-xs text-muted-foreground">
+            Device checks are optional — you can enter the meeting without running them.
+          </p>
           <ul className="space-y-2">
             {CHECKS.map((check) => {
               const done = completed.has(check.id);
@@ -108,11 +112,11 @@ export function HostChecklistPage({ meetingId }: HostChecklistPageProps) {
               );
             })}
           </ul>
-          <Button className="w-full" disabled={!allReady || !meeting} asChild={allReady && !!meeting}>
-            {allReady && meeting ? (
+          <Button className="w-full" disabled={!canEnter} asChild={canEnter}>
+            {canEnter ? (
               <Link href={`/meeting/${meeting.code}`}>Enter Meeting Room</Link>
             ) : (
-              <span>Complete all checks to start</span>
+              <span>Loading meeting…</span>
             )}
           </Button>
         </CardContent>

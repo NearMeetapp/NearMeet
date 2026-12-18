@@ -1,67 +1,60 @@
-import { Bot, ShieldCheck, Wallet } from "lucide-react";
+"use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { motion, useReducedMotion } from "framer-motion";
 
 const pillars = [
   {
-    icon: ShieldCheck,
-    title: "Verifiable meetings",
+    num: "01",
+    title: "Verifiable when you need it",
     description:
-      "Optionally register meeting metadata on NEAR for tamper-evident records. Prove who hosted and when — without replacing your workflow.",
-    accent: "text-[hsl(var(--near-brand))]",
-    bg: "bg-[hsl(var(--near-brand)/0.1)]",
+      "Register meeting metadata on NEAR for tamper-evident records — who hosted, who joined, and when — without changing how you meet.",
   },
   {
-    icon: Bot,
-    title: "AI intelligence",
+    num: "02",
+    title: "Outcomes, not just recordings",
     description:
-      "Automatic summaries, transcripts, action items, and semantic search. Turn every meeting into clear outcomes, not forgotten notes.",
-    accent: "text-primary",
-    bg: "bg-primary/10",
+      "Live notes, summaries, and action items stay beside the room so decisions don’t disappear when the call ends.",
   },
   {
-    icon: Wallet,
-    title: "Wallet identity",
+    num: "03",
+    title: "Identity that is your wallet",
     description:
-      "Sign in with your NEAR wallet — no passwords to manage. Your account is your wallet address, shown like a professional profile.",
-    accent: "text-foreground",
-    bg: "bg-muted",
+      "Sign in with NEAR. No passwords, no email gate. Your account is your address — shown like a professional profile.",
   },
 ];
 
 export function WhyNearMeet() {
-  return (
-    <section className="marketing-section bg-muted/30">
-      <div className="marketing-container">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Why teams choose NearMeet
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            Professional video with proof and intelligence — not another generic conferencing app.
-          </p>
-        </div>
+  const reduceMotion = useReducedMotion();
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <Card key={pillar.title} variant="elevated" className="elevated-card-interactive">
-                <CardHeader>
-                  <div
-                    className={`mb-3 flex h-11 w-11 items-center justify-center rounded-lg ${pillar.bg} ${pillar.accent}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <CardTitle className="text-xl">{pillar.title}</CardTitle>
-                  <CardDescription className="text-base leading-relaxed">
-                    {pillar.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent />
-              </Card>
-            );
-          })}
+  return (
+    <section className="border-t border-border/70 bg-[#fafafa] py-20 dark:bg-[#0a0a0a] md:py-28">
+      <div className="marketing-container">
+        <div className="mx-auto max-w-5xl">
+          <div className="max-w-lg">
+            <h2 className="type-heading">Why teams stay with NearMeet</h2>
+            <p className="type-body mt-3">
+              Professional video first. Proof and intelligence when they earn their place.
+            </p>
+          </div>
+
+          <ol className="mt-14 divide-y divide-border/80 border-y border-border/80">
+            {pillars.map((pillar, i) => (
+              <motion.li
+                key={pillar.num}
+                className="grid gap-4 py-8 sm:grid-cols-[4.5rem_1fr_1.4fr] sm:gap-8 sm:py-10"
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.45, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className="font-mono text-[12px] font-medium tracking-[0.04em] text-[hsl(var(--near-brand))]">
+                  {pillar.num}
+                </span>
+                <h3 className="type-subhead">{pillar.title}</h3>
+                <p className="type-body">{pillar.description}</p>
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

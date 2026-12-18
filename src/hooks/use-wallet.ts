@@ -14,11 +14,18 @@ export function useWallet() {
     error: ctx.error,
     isConnected: !!ctx.account,
     isAuthenticated: ctx.status === "authenticated",
-    isConnecting: ctx.status === "connecting" || ctx.status === "signing" || ctx.status === "authenticating",
+    isConnecting:
+      ctx.status === "connecting" ||
+      ctx.status === "signing" ||
+      ctx.status === "authenticating",
     connect: ctx.connect,
     disconnect: ctx.disconnect,
     signIn: ctx.signIn,
+    connector: ctx.connector,
+    wallet: ctx.wallet,
+    /** @deprecated use `connector` / `wallet` — wallet-selector removed */
     selector: ctx.selector,
+    /** @deprecated connect() opens near-connect UI */
     modal: ctx.modal,
   };
 }

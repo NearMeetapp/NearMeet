@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
+import { MEETING_CODE_PLACEHOLDER } from "@/utils/meeting-code";
 
 export function VerifyPageContent() {
   const searchParams = useSearchParams();
@@ -45,7 +46,7 @@ export function VerifyPageContent() {
             <Label htmlFor="verify-meeting-code">Meeting code</Label>
             <Input
               id="verify-meeting-code"
-              placeholder="XXXXX-XXXX"
+              placeholder={MEETING_CODE_PLACEHOLDER}
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               className="font-mono uppercase tracking-widest"

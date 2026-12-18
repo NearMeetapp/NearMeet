@@ -1,7 +1,6 @@
 "use client";
 
-import type { WalletSelector } from "@near-wallet-selector/core";
-import { transactions } from "near-api-js";
+import type { NearWalletBase } from "@hot-labs/near-connect";
 
 import type { ContractCallPayload } from "@/types/near.types";
 
@@ -9,33 +8,33 @@ export interface SignedNearTransaction {
   transactionHash: string;
 }
 
-/** Sign and broadcast a contract call via the connected NEAR wallet. */
+/** Sign and broadcast a contract call via the connected NEAR wallet (near-connect). */
 export async function signContractCall(
-  selector: WalletSelector,
+  wallet: NearWalletBase,
   accountId: string,
   payload: ContractCallPayload,
 ): Promise<SignedNearTransaction> {
-  const wallet = await selector.wallet();
-  if (!wallet.signAndSendTransaction) {
-    throw new Error("Wallet does not support transaction signing");
-  }
-
   const result = await wallet.signAndSendTransaction({
     signerId: accountId,
     receiverId: payload.contractId,
     actions: [
-      transactions.functionCall(
-        payload.methodName,
-        payload.args,
-        BigInt(payload.gas ?? "300000000000000"),
-        BigInt(payload.deposit ?? "0"),
-      ),
+      {
+        type: "FunctionCall",
+        params: {
+          methodName: payload.methodName,
+          args: payload.args as object,
+          gas: payload.gas ?? "300000000000000",
+          deposit: payload.deposit ?? "0",
+        },
+      },
     ],
   });
 
-  const txHash =
-    (result as { transaction?: { hash?: string } })?.transaction?.hash ??
-    (result as { transaction_outcome?: { id?: string } })?.transaction_outcome?.id;
+  const outcome = result as {
+    transaction?: { hash?: string };
+    transaction_outcome?: { id?: string };
+  };
+  const txHash = outcome.transaction?.hash ?? outcome.transaction_outcome?.id;
 
   if (!txHash) {
     throw new Error("Transaction submitted but hash was not returned");

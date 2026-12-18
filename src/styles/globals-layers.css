@@ -12,9 +12,23 @@
 
   body {
     @apply min-h-screen bg-background font-sans text-foreground;
+    font-size: 15px;
+    letter-spacing: var(--tracking-body, -0.008em);
+    line-height: 1.55;
     font-feature-settings:
-      "rlig" 1,
-      "calt" 1;
+      "kern" 1,
+      "liga" 1,
+      "calt" 1,
+      "ss01" 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    font-weight: 500;
+    letter-spacing: var(--tracking-title, -0.035em);
   }
 
   ::selection {
@@ -32,11 +46,11 @@
   }
 
   .section-heading {
-    @apply text-3xl font-bold tracking-tight sm:text-4xl;
+    @apply text-3xl font-medium tracking-[-0.035em] sm:text-4xl;
   }
 
   .section-subheading {
-    @apply mt-2 max-w-2xl text-muted-foreground;
+    @apply mt-2 max-w-2xl text-[15px] leading-relaxed tracking-[-0.008em] text-muted-foreground;
   }
 
   .gradient-text {

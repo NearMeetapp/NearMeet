@@ -1,130 +1,143 @@
 /**
- * NearMeet Design Tokens
- * Shadcn-compatible CSS variables for light/dark themes.
+ * NearMeet Design Tokens — inspired by near.com
+ * Signal green (#00EC97) + ink/white foundation
  */
 
 :root {
-  /* Core palette */
+  /* Core palette — paper & ink */
   --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
+  --foreground: 0 0% 9%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
+  --card-foreground: 0 0% 9%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
+  --popover-foreground: 0 0% 9%;
 
-  --primary: 221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
+  /* Primary actions = ink (near.com Create account) */
+  --primary: 0 0% 9%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 0 0% 98%;
+  --secondary-foreground: 0 0% 9%;
 
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted: 0 0% 98%;
+  --muted-foreground: 0 0% 45%;
 
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
+  --accent: 158 100% 95%;
+  --accent-foreground: 0 0% 9%;
 
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 2 78% 54%;
+  --destructive-foreground: 0 0% 100%;
 
-  --success: 142 76% 36%;
-  --success-foreground: 210 40% 98%;
+  --success: 160 84% 30%;
+  --success-foreground: 0 0% 100%;
 
   --warning: 38 92% 50%;
-  --warning-foreground: 222.2 47.4% 11.2%;
+  --warning-foreground: 0 0% 9%;
 
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.2% 53.3%;
+  --border: 0 0% 83%;
+  --input: 0 0% 83%;
+  --ring: 158 100% 46%;
 
-  /* NEAR brand accent */
-  --near-brand: 250 84% 54%;
-  --near-brand-foreground: 210 40% 98%;
+  /* NEAR Signal Green #00EC97 */
+  --near-brand: 158 100% 46%;
+  --near-brand-foreground: 0 0% 9%;
 
-  /* Layout */
+  /* Mint mist / sage accents */
+  --near-mist: 158 70% 90%;
+  --near-sage: 145 55% 88%;
+
+  /* Layout — near.com uses 8–16px radii */
   --radius: 0.75rem;
 
   /* Sidebar (dashboard) */
   --sidebar-background: 0 0% 98%;
-  --sidebar-foreground: 240 5.3% 26.1%;
-  --sidebar-primary: 221.2 83.2% 53.3%;
-  --sidebar-primary-foreground: 210 40% 98%;
-  --sidebar-accent: 240 4.8% 95.9%;
-  --sidebar-accent-foreground: 240 5.9% 10%;
-  --sidebar-border: 220 13% 91%;
-  --sidebar-ring: 221.2 83.2% 53.3%;
+  --sidebar-foreground: 0 0% 15%;
+  --sidebar-primary: 158 100% 46%;
+  --sidebar-primary-foreground: 0 0% 9%;
+  --sidebar-accent: 158 100% 95%;
+  --sidebar-accent-foreground: 0 0% 9%;
+  --sidebar-border: 0 0% 90%;
+  --sidebar-ring: 158 100% 46%;
 
   /* Glassmorphism */
-  --glass-bg: 0 0% 100% / 0.6;
-  --glass-border: 214.3 31.8% 91.4% / 0.5;
+  --glass-bg: 0 0% 100% / 0.72;
+  --glass-border: 0 0% 83% / 0.55;
   --blur-glass: 16px;
 
-  /* Shadows */
-  --shadow-glass: 0 8px 32px hsl(222.2 84% 4.9% / 0.08);
-  --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
-  --shadow-glow-sm: 0 0 20px hsl(var(--primary) / 0.1);
-  --shadow-meeting: 0 25px 50px -12px hsl(222.2 84% 4.9% / 0.25);
+  /* Shadows — near.com keeps elevation subtle */
+  --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.06);
+  --shadow-glow: 0 0 48px hsl(158 100% 46% / 0.22);
+  --shadow-glow-sm: 0 0 24px hsl(158 100% 46% / 0.14);
+  --shadow-meeting: 0 25px 50px -12px hsl(0 0% 0% / 0.2);
 
-  /* Typography scale */
-  --font-sans: var(--font-inter, "Inter", system-ui, sans-serif);
-  --font-mono: var(--font-jetbrains, "JetBrains Mono", ui-monospace, monospace);
+  /* Typography — Figtree (near.com), JetBrains for codes */
+  --font-sans: var(--font-figtree), "Figtree", ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Optical rhythm */
+  --tracking-display: -0.045em;
+  --tracking-title: -0.035em;
+  --tracking-body: -0.008em;
 }
 
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 98%;
 
-  --card: 222.2 84% 6.5%;
-  --card-foreground: 210 40% 98%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 98%;
 
-  --popover: 222.2 84% 6.5%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 98%;
 
-  --primary: 217.2 91.2% 59.8%;
-  --primary-foreground: 222.2 47.4% 11.2%;
+  --primary: 158 100% 46%;
+  --primary-foreground: 0 0% 9%;
 
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 98%;
 
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 65%;
 
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 158 40% 14%;
+  --accent-foreground: 158 100% 70%;
 
-  --destructive: 0 62.8% 50.6%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 2 70% 48%;
+  --destructive-foreground: 0 0% 100%;
 
-  --success: 142 70% 45%;
-  --success-foreground: 210 40% 98%;
+  --success: 158 70% 42%;
+  --success-foreground: 0 0% 9%;
 
   --warning: 38 92% 50%;
-  --warning-foreground: 222.2 47.4% 11.2%;
+  --warning-foreground: 0 0% 9%;
 
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+  --border: 0 0% 18%;
+  --input: 0 0% 18%;
+  --ring: 158 100% 46%;
 
-  --near-brand: 250 84% 62%;
-  --near-brand-foreground: 210 40% 98%;
+  --near-brand: 158 100% 46%;
+  --near-brand-foreground: 0 0% 9%;
 
-  --sidebar-background: 222.2 84% 5.5%;
-  --sidebar-foreground: 240 4.8% 95.9%;
-  --sidebar-primary: 217.2 91.2% 59.8%;
-  --sidebar-primary-foreground: 222.2 47.4% 11.2%;
-  --sidebar-accent: 217.2 32.6% 14%;
-  --sidebar-accent-foreground: 240 4.8% 95.9%;
-  --sidebar-border: 217.2 32.6% 14%;
-  --sidebar-ring: 217.2 91.2% 59.8%;
+  --near-mist: 158 30% 16%;
+  --near-sage: 145 25% 14%;
 
-  --glass-bg: 222.2 84% 4.9% / 0.55;
-  --glass-border: 217.2 32.6% 25% / 0.4;
+  --sidebar-background: 0 0% 6%;
+  --sidebar-foreground: 0 0% 96%;
+  --sidebar-primary: 158 100% 46%;
+  --sidebar-primary-foreground: 0 0% 9%;
+  --sidebar-accent: 158 40% 12%;
+  --sidebar-accent-foreground: 158 100% 70%;
+  --sidebar-border: 0 0% 14%;
+  --sidebar-ring: 158 100% 46%;
+
+  --glass-bg: 0 0% 6% / 0.65;
+  --glass-border: 0 0% 25% / 0.4;
   --blur-glass: 20px;
 
-  --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.35);
-  --shadow-glow: 0 0 48px hsl(var(--primary) / 0.2);
-  --shadow-glow-sm: 0 0 24px hsl(var(--primary) / 0.15);
-  --shadow-meeting: 0 25px 50px -12px hsl(0 0% 0% / 0.5);
+  --shadow-glass: 0 8px 32px hsl(0 0% 0% / 0.45);
+  --shadow-glow: 0 0 48px hsl(158 100% 46% / 0.28);
+  --shadow-glow-sm: 0 0 24px hsl(158 100% 46% / 0.18);
+  --shadow-meeting: 0 25px 50px -12px hsl(0 0% 0% / 0.55);
 }

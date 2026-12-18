@@ -10,13 +10,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { WalletSelector } from "@near-wallet-selector/core";
-import type { WalletSelectorModal } from "@near-wallet-selector/modal-ui";
-import type { Account, Wallet } from "@near-wallet-selector/core";
+import type { NearConnector, NearWalletBase } from "@hot-labs/near-connect";
 
-import { initWalletSelector } from "@/lib/near/wallet-selector";
 import { mapWalletIdToProvider } from "@/lib/near/wallet-provider-map";
 import { fetchNonce, logoutSession, verifySignature } from "@/lib/auth/client";
+import { getNearConnector, hexToUint8Array } from "@/lib/near/connector";
 import { nearNetwork } from "@/config/near";
 
 export type WalletConnectionStatus =
@@ -28,11 +26,15 @@ export type WalletConnectionStatus =
   | "authenticated"
   | "error";
 
+interface WalletAccount {
+  accountId: string;
+  publicKey?: string;
+}
+
 interface WalletContextValue {
-  selector: WalletSelector | null;
-  modal: WalletSelectorModal | null;
-  account: Account | null;
-  wallet: Wallet | null;
+  connector: NearConnector | null;
+  account: WalletAccount | null;
+  wallet: NearWalletBase | null;
   walletId: string | null;
   status: WalletConnectionStatus;
   error: string | null;
@@ -40,64 +42,106 @@ interface WalletContextValue {
   connect: () => Promise<void>;
   disconnect: () => Promise<void>;
   signIn: () => Promise<void>;
+  /** @deprecated wallet-selector removed — use `connector` */
+  selector: null;
+  /** @deprecated wallet-selector removed — connect() opens near-connect UI */
+  modal: null;
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
 export function WalletProvider({ children }: { children: ReactNode }) {
-  const [selector, setSelector] = useState<WalletSelector | null>(null);
-  const [modal, setModal] = useState<WalletSelectorModal | null>(null);
-  const [account, setAccount] = useState<Account | null>(null);
-  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [connector, setConnector] = useState<NearConnector | null>(null);
+  const [account, setAccount] = useState<WalletAccount | null>(null);
+  const [wallet, setWallet] = useState<NearWalletBase | null>(null);
   const [walletId, setWalletId] = useState<string | null>(null);
   const [status, setStatus] = useState<WalletConnectionStatus>("disconnected");
   const [error, setError] = useState<string | null>(null);
-  const initRef = useRef(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    if (initRef.current) return;
-    initRef.current = true;
+    mountedRef.current = true;
+    let instance: NearConnector;
 
-    void initWalletSelector().then(({ selector: s, modal: m }) => {
-      setSelector(s);
-      setModal(m);
-
-      const state = s.store.getState();
-      const activeAccount = state.accounts[0] ?? null;
-      setAccount(activeAccount);
-
-      const activeWallet = state.selectedWalletId
-        ? s.wallet(state.selectedWalletId)
-        : null;
-      void activeWallet?.then(setWallet);
-      setWalletId(state.selectedWalletId ?? null);
-
-      s.store.observable.subscribe((storeState) => {
-        setAccount(storeState.accounts[0] ?? null);
-        setWalletId(storeState.selectedWalletId ?? null);
-        if (storeState.selectedWalletId) {
-          void s.wallet(storeState.selectedWalletId).then(setWallet);
-        } else {
-          setWallet(null);
-        }
-      });
-    });
-  }, []);
-
-  const connect = useCallback(async () => {
-    if (!modal) {
-      setError("Wallet selector not initialized");
+    try {
+      instance = getNearConnector();
+      setConnector(instance);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load NEAR Connect");
       setStatus("error");
       return;
     }
 
+    const onSignIn = (payload: {
+      accounts: Array<{ accountId: string; publicKey?: string }>;
+      wallet: NearWalletBase;
+    }) => {
+      if (!mountedRef.current) return;
+      const next = payload.accounts[0];
+      if (!next?.accountId) return;
+      setAccount({ accountId: next.accountId, publicKey: next.publicKey });
+      setStatus((prev) => (prev === "authenticated" ? prev : "connected"));
+      setWallet(payload.wallet);
+      setWalletId(payload.wallet.manifest?.id ?? "near-connect");
+    };
+
+    const onSignOut = () => {
+      if (!mountedRef.current) return;
+      setAccount(null);
+      setWallet(null);
+      setWalletId(null);
+      setStatus("disconnected");
+    };
+
+    instance.on("wallet:signIn", onSignIn);
+    instance.on("wallet:signOut", onSignOut);
+
+    void instance
+      .getConnectedWallet()
+      .then(({ wallet: w, accounts }) => {
+        if (!mountedRef.current) return;
+        const next = accounts[0];
+        if (!next?.accountId) return;
+        setAccount({ accountId: next.accountId, publicKey: next.publicKey });
+        setWallet(w);
+        setWalletId(w.manifest?.id ?? "near-connect");
+        setStatus("connected");
+      })
+      .catch(() => undefined);
+
+    return () => {
+      mountedRef.current = false;
+      instance.off("wallet:signIn", onSignIn);
+      instance.off("wallet:signOut", onSignOut);
+    };
+  }, []);
+
+  const connect = useCallback(async () => {
+    const instance = connector ?? getNearConnector();
+    if (!connector) setConnector(instance);
+
     setError(null);
     setStatus("connecting");
-    modal.show();
-  }, [modal]);
+    try {
+      const connectedWallet = await instance.connect();
+      const accounts = await connectedWallet.getAccounts();
+      const next = accounts[0];
+      if (!next?.accountId) {
+        throw new Error("No account returned from wallet");
+      }
+      setWallet(connectedWallet);
+      setWalletId(connectedWallet.manifest?.id ?? "near-connect");
+      setAccount({ accountId: next.accountId, publicKey: next.publicKey });
+      setStatus("connected");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Wallet connection cancelled";
+      setError(message);
+      setStatus("error");
+    }
+  }, [connector]);
 
   const signIn = useCallback(async () => {
-    if (!selector || !account) {
+    if (!account) {
       setError("No wallet connected");
       setStatus("error");
       return;
@@ -107,37 +151,32 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setError(null);
       setStatus("signing");
 
-      const activeWallet = await selector.wallet();
-      const state = selector.store.getState();
-      const currentWalletId = state.selectedWalletId ?? "my-near-wallet";
-      const provider = mapWalletIdToProvider(currentWalletId);
+      const instance = connector ?? getNearConnector();
+      const activeWallet = wallet ?? (await instance.wallet());
+      const provider = mapWalletIdToProvider(activeWallet.manifest?.id ?? "near-connect");
 
       const { nonce, message, recipient } = await fetchNonce(account.accountId, provider);
-
-      const nonceBuffer = Buffer.from(nonce, "hex");
-
-      if (!activeWallet.signMessage) {
-        throw new Error("This wallet does not support message signing");
-      }
+      const nonceBytes = hexToUint8Array(nonce);
 
       setStatus("authenticating");
 
       const signed = await activeWallet.signMessage({
         message,
-        nonce: nonceBuffer,
+        nonce: nonceBytes,
         recipient,
+        network: nearNetwork === "mainnet" ? "mainnet" : "testnet",
       });
 
       if (!signed) {
         throw new Error("Signing was cancelled");
       }
 
-      if (signed.accountId !== account.accountId) {
+      if (signed.accountId && signed.accountId !== account.accountId) {
         throw new Error("Signed account does not match connected wallet");
       }
 
       await verifySignature({
-        walletAddress: signed.accountId,
+        walletAddress: signed.accountId || account.accountId,
         signature: signed.signature,
         publicKey: signed.publicKey,
         nonce,
@@ -151,13 +190,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setStatus("error");
       throw err;
     }
-  }, [selector, account]);
+  }, [account, connector, wallet]);
 
   const disconnect = useCallback(async () => {
     try {
-      if (wallet) {
-        await wallet.signOut();
-      }
+      const instance = connector ?? getNearConnector();
+      await instance.disconnect(wallet ?? undefined);
       await logoutSession();
     } catch {
       // Best-effort logout
@@ -168,12 +206,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setStatus("disconnected");
       setError(null);
     }
-  }, [wallet]);
+  }, [connector, wallet]);
 
   const value = useMemo<WalletContextValue>(
     () => ({
-      selector,
-      modal,
+      connector,
       account,
       wallet,
       walletId,
@@ -183,8 +220,10 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       connect,
       disconnect,
       signIn,
+      selector: null,
+      modal: null,
     }),
-    [selector, modal, account, wallet, walletId, status, error, connect, disconnect, signIn],
+    [connector, account, wallet, walletId, status, error, connect, disconnect, signIn],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
