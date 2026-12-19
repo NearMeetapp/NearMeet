@@ -5,11 +5,14 @@ export type DatabaseRuntime = "development" | "production" | "serverless" | "edg
 const SLOW_QUERY_THRESHOLD_MS = Number(process.env.DB_SLOW_QUERY_MS ?? 200);
 
 export function getDatabaseRuntime(): DatabaseRuntime {
-  if (process.env.VERCEL === "1" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  if (process.env.NEXT_RUNTIME === "edge") {
     return "edge";
   }
-  if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") {
-    return process.env.VERCEL === "1" ? "serverless" : "production";
+  if (process.env.VERCEL === "1" || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return "serverless";
+  }
+  if (process.env.NODE_ENV === "production") {
+    return "production";
   }
   return "development";
 }

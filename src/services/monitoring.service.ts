@@ -1,6 +1,12 @@
 import "server-only";
 
-import { getInfraHealth, loadRuntimeConfig, getRuntimeFlag, isMaintenanceMode, isReadOnlyMode } from "@/infrastructure/runtime/config";
+import {
+  getInfraHealth,
+  loadRuntimeConfig,
+  getRuntimeFlag,
+  isMaintenanceMode,
+  isReadOnlyMode,
+} from "@/infrastructure/runtime/config";
 import { prisma } from "@/lib/db";
 import { metricsService } from "@/services/metrics.service";
 import { cacheService } from "@/services/cache.service";
@@ -32,7 +38,11 @@ export const monitoringService = {
 
   async recordServiceHealth(service: string, status: string, latencyMs?: number) {
     return prisma.serviceHealth.create({
-      data: { service, status: status as "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN", latencyMs },
+      data: {
+        service,
+        status: status as "HEALTHY" | "DEGRADED" | "UNHEALTHY" | "UNKNOWN",
+        latencyMs,
+      },
     });
   },
 };
@@ -40,7 +50,11 @@ export const monitoringService = {
 export const cloudService = {
   async bootstrap() {
     await loadRuntimeConfig();
-    await regionService.ensureRegions();
+    // Region upserts run in long-lived servers. On Vercel each cold start
+    // would open a write transaction before the first request.
+    if (process.env.VERCEL !== "1") {
+      await regionService.ensureRegions();
+    }
   },
 
   getFlags() {

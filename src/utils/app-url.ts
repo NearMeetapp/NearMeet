@@ -21,9 +21,13 @@ export function isLocalhostOrigin(origin: string): boolean {
 
 /** Configured app URL from env (Vercel + NEXT_PUBLIC_APP_URL). */
 export function getConfiguredAppBaseUrl(): string {
-  const productionUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (productionUrl) {
-    return normalizeOrigin(productionUrl);
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (configured) {
+    return normalizeOrigin(configured);
+  }
+
+  if (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL);
   }
 
   const vercelUrl = process.env.VERCEL_URL;
@@ -31,12 +35,7 @@ export function getConfiguredAppBaseUrl(): string {
     return `https://${vercelUrl}`;
   }
 
-  const configured = process.env.NEXT_PUBLIC_APP_URL;
-  if (configured) {
-    return normalizeOrigin(configured);
-  }
-
-  return "https://nearmeet.app";
+  return "https://nearmeet.live";
 }
 
 export function getAppBaseUrl(): string {

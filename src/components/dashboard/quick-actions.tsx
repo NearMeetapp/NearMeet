@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { getAppBaseUrl } from "@/utils/app-url";
 
 interface QuickActionsProps {
   className?: string;
@@ -14,9 +15,7 @@ interface QuickActionsProps {
 
 export function QuickActions({ className }: QuickActionsProps) {
   const { user } = useAuth();
-  const personalLink = user?.walletAddress
-    ? `https://nearmeet.app/l/${user.walletAddress}`
-    : "";
+  const personalLink = user?.walletAddress ? `${getAppBaseUrl()}/l/${user.walletAddress}` : "";
 
   const copyLink = async () => {
     if (!personalLink) return;

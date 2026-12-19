@@ -5,6 +5,10 @@ export async function register() {
     const { telemetryService } = await import("@/services/telemetry.service");
     telemetryService.init();
     const { cloudService } = await import("@/services/cloud.service");
-    await cloudService.bootstrap().catch(() => undefined);
+    // Don't let an unreachable database hang the Vercel instance open.
+    await Promise.race([
+      cloudService.bootstrap().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 4000)),
+    ]);
   }
 }

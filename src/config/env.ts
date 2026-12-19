@@ -95,9 +95,7 @@ export const env = createEnv({
     RESEND_FROM_EMAIL: z.string().min(3).optional(),
     OPENAI_API_KEY: z.string().optional(),
     OPENAI_MODEL: z.string().default("gpt-4o-mini"),
-    AI_ENABLED: z
-      .enum(["true", "false"])
-      .default("false"),
+    AI_ENABLED: z.enum(["true", "false"]).default("false"),
     AI_PROVIDER: z.enum(["openai", "anthropic", "google", "grok", "local"]).default("openai"),
     AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(4096),
     AI_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(30),
@@ -117,7 +115,9 @@ export const env = createEnv({
     REDIS_URL: z.string().url().optional(),
     STORAGE_PROVIDER: z.enum(["AWS_S3", "CLOUDFLARE_R2", "AZURE_BLOB", "GCS", "LOCAL"]).optional(),
     OTEL_ENABLED: z.enum(["true", "false"]).optional(),
-    PRIMARY_REGION: z.enum(["US_EAST", "US_WEST", "EUROPE", "ASIA", "INDIA", "AUSTRALIA"]).optional(),
+    PRIMARY_REGION: z
+      .enum(["US_EAST", "US_WEST", "EUROPE", "ASIA", "INDIA", "AUSTRALIA"])
+      .optional(),
     LOG_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
     SUPABASE_URL: z.string().url().optional(),
     SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
@@ -140,7 +140,7 @@ export const env = createEnv({
       .transform((v) => v === "true"),
     NEXT_PUBLIC_ENABLE_RECORDING: z
       .enum(["true", "false"])
-      .default("true")
+      .default("false")
       .transform((v) => v === "true"),
     NEXT_PUBLIC_ENABLE_WAITING_ROOM: z
       .enum(["true", "false"])
@@ -148,7 +148,7 @@ export const env = createEnv({
       .transform((v) => v === "true"),
     NEXT_PUBLIC_ENABLE_EMAIL_INVITES: z
       .enum(["true", "false"])
-      .default("true")
+      .default("false")
       .transform((v) => v === "true"),
     NEXT_PUBLIC_ENABLE_AI: z
       .enum(["true", "false"])

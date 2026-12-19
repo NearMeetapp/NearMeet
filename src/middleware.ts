@@ -4,7 +4,7 @@
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
+import { jwtVerify } from "jose/jwt/verify";
 
 import { JWT_COOKIE_NAME } from "@/lib/auth/constants";
 
@@ -58,7 +58,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (pathname.startsWith("/api/auth/") && ["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
+  if (
+    pathname.startsWith("/api/auth/") &&
+    ["POST", "PUT", "PATCH", "DELETE"].includes(request.method)
+  ) {
     const origin = request.headers.get("origin");
     const host = request.headers.get("host");
 

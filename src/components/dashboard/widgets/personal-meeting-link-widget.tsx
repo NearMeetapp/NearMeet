@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { getAppBaseUrl } from "@/utils/app-url";
 
 interface PersonalMeetingLinkWidgetProps {
   className?: string;
@@ -27,8 +28,10 @@ export function PersonalMeetingLinkWidget({ className }: PersonalMeetingLinkWidg
   const [qrOpen, setQrOpen] = React.useState(false);
 
   const wallet = user?.walletAddress ?? "";
-  const link = wallet ? `https://nearmeet.app/l/${wallet}` : "";
-  const shortLink = wallet ? `nearmeet.app/l/${wallet.split(".")[0]}` : "";
+  const origin = getAppBaseUrl();
+  const host = origin.replace(/^https?:\/\//, "");
+  const link = wallet ? `${origin}/l/${wallet}` : "";
+  const shortLink = wallet ? `${host}/l/${wallet.split(".")[0]}` : "";
 
   const copyLink = async () => {
     if (!link) return;
@@ -60,7 +63,9 @@ export function PersonalMeetingLinkWidget({ className }: PersonalMeetingLinkWidg
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="rounded-lg border bg-background/50 p-3">
-          <p className="font-mono text-sm font-medium">{shortLink || "Connect wallet to generate link"}</p>
+          <p className="font-mono text-sm font-medium">
+            {shortLink || "Connect wallet to generate link"}
+          </p>
           <p className="mt-1 truncate text-xs text-muted-foreground">{link}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -87,7 +92,12 @@ export function PersonalMeetingLinkWidget({ className }: PersonalMeetingLinkWidg
               <div className="flex flex-col items-center gap-4 py-4">
                 {qrUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={qrUrl} alt="QR code for personal meeting link" width={200} height={200} />
+                  <img
+                    src={qrUrl}
+                    alt="QR code for personal meeting link"
+                    width={200}
+                    height={200}
+                  />
                 )}
                 <Input readOnly value={link} className="font-mono text-xs" />
                 <Button size="sm" onClick={() => void copyLink()} className="w-full">

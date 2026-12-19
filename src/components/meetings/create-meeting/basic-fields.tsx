@@ -11,9 +11,16 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { CreateMeetingFormValues } from "@/lib/validations/meeting.schema";
+import { getAppBaseUrl } from "@/utils/app-url";
 
 interface Props {
   form: UseFormReturn<CreateMeetingFormValues>;
@@ -148,7 +155,9 @@ export function MeetingBasicFields({ form }: Props) {
             <FormControl>
               <Input placeholder="design-review" {...field} />
             </FormControl>
-            <FormDescription>nearmeet.app/meet/your-slug</FormDescription>
+            <FormDescription>
+              {getAppBaseUrl().replace(/^https?:\/\//, "")}/meet/your-slug
+            </FormDescription>
             <FormMessage />
           </FormItem>
         )}

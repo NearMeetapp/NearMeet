@@ -66,7 +66,12 @@ export async function checkDatabaseHealth(): Promise<DatabaseHealthResult> {
 
   try {
     const start = performance.now();
-    await connectWithRetry(() => prisma.$queryRaw`SELECT 1`);
+    const serverless = process.env.VERCEL === "1";
+    await connectWithRetry(() => prisma.$queryRaw`SELECT 1`, {
+      maxAttempts: serverless ? 2 : 5,
+      baseDelayMs: serverless ? 100 : 200,
+      maxDelayMs: serverless ? 400 : 8000,
+    });
     latencyMs = Math.round(performance.now() - start);
     connected = true;
 

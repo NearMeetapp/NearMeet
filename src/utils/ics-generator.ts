@@ -1,7 +1,6 @@
 import type { MeetingDetail } from "@/types/meeting.types";
 import type { EmailRenderContext } from "@/types/communication.types";
-import { buildInviteUrl, buildQrCodeUrl } from "@/utils/meeting-url";
-import { getAppBaseUrl } from "@/utils/meeting-url";
+import { buildInviteUrl, buildQrCodeUrl, getAppBaseUrl } from "@/utils/meeting-url";
 import { formatMeetingTime } from "@/services/timezone.service";
 
 export interface IcsAttendee {
@@ -45,7 +44,11 @@ function formatIcsDateLocal(date: Date, tz: string): string {
 }
 
 function escapeIcs(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\n/g, "\\n");
 }
 
 export function generateIcsContent(meeting: MeetingDetail, options: IcsOptions = {}): string {
@@ -53,7 +56,8 @@ export function generateIcsContent(meeting: MeetingDetail, options: IcsOptions =
   const start = meeting.scheduledAt ? new Date(meeting.scheduledAt) : new Date();
   const durationMin = meeting.schedule?.durationMin ?? 60;
   const end = new Date(start.getTime() + durationMin * 60 * 1000);
-  const uid = options.uid ?? `${meeting.id}@nearmeet.app`;
+  const host = new URL(getAppBaseUrl()).hostname;
+  const uid = options.uid ?? `${meeting.id}@${host}`;
   const now = formatIcsDate(new Date());
   const method = options.method ?? "PUBLISH";
   const sequence = options.sequence ?? 0;
@@ -74,16 +78,23 @@ export function generateIcsContent(meeting: MeetingDetail, options: IcsOptions =
     `DTSTART;TZID=${escapeIcs(tz)}:${formatIcsDateLocal(start, tz)}`,
     `DTEND;TZID=${escapeIcs(tz)}:${formatIcsDateLocal(end, tz)}`,
     `SUMMARY:${escapeIcs(meeting.name)}`,
-    meeting.description ? `DESCRIPTION:${escapeIcs(meeting.description)}\\nJoin: ${meeting.meetingUrl}` : `DESCRIPTION:Join: ${meeting.meetingUrl}`,
+    meeting.description
+      ? `DESCRIPTION:${escapeIcs(meeting.description)}\\nJoin: ${meeting.meetingUrl}`
+      : `DESCRIPTION:Join: ${meeting.meetingUrl}`,
     `URL:${meeting.meetingUrl}`,
     `LOCATION:${meeting.meetingUrl}`,
     options.organizerEmail
       ? `ORGANIZER;CN=${escapeIcs(options.organizerName ?? "Host")}:mailto:${options.organizerEmail}`
       : "",
     ...(options.attendees ?? []).map(
-      (a) => `ATTENDEE;RSVP=${a.rsvp !== false ? "TRUE" : "FALSE"};CN=${escapeIcs(a.name ?? a.email)}:mailto:${a.email}`,
+      (a) =>
+        `ATTENDEE;RSVP=${a.rsvp !== false ? "TRUE" : "FALSE"};CN=${escapeIcs(a.name ?? a.email)}:mailto:${a.email}`,
     ),
-    options.walletMetadata ? `X-NEAR-WALLET:${escapeIcs(options.walletMetadata)}` : meeting.hostWallet ? `X-NEAR-WALLET:${escapeIcs(meeting.hostWallet)}` : "",
+    options.walletMetadata
+      ? `X-NEAR-WALLET:${escapeIcs(options.walletMetadata)}`
+      : meeting.hostWallet
+        ? `X-NEAR-WALLET:${escapeIcs(meeting.hostWallet)}`
+        : "",
     method === "CANCEL" ? "STATUS:CANCELLED" : "STATUS:CONFIRMED",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -128,9 +139,15 @@ export function buildEmailRenderContext(
     expirationNotice: meeting.expiresAt
       ? `This meeting link expires ${formatMeetingTime(meeting.expiresAt, tz)}.`
       : undefined,
-    rsvpAcceptUrl: inviteUrl ? `${getAppBaseUrl()}/api/rsvp?token=${extras?.inviteToken}&response=ACCEPTED` : undefined,
-    rsvpDeclineUrl: inviteUrl ? `${getAppBaseUrl()}/api/rsvp?token=${extras?.inviteToken}&response=DECLINED` : undefined,
-    rsvpMaybeUrl: inviteUrl ? `${getAppBaseUrl()}/api/rsvp?token=${extras?.inviteToken}&response=MAYBE` : undefined,
+    rsvpAcceptUrl: inviteUrl
+      ? `${getAppBaseUrl()}/api/rsvp?token=${extras?.inviteToken}&response=ACCEPTED`
+      : undefined,
+    rsvpDeclineUrl: inviteUrl
+      ? `${getAppBaseUrl()}/api/rsvp?token=${extras?.inviteToken}&response=DECLINED`
+      : undefined,
+    rsvpMaybeUrl: inviteUrl
+      ? `${getAppBaseUrl()}/api/rsvp?token=${extras?.inviteToken}&response=MAYBE`
+      : undefined,
     ...extras,
   };
 }
