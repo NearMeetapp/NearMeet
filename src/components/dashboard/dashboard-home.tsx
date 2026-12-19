@@ -30,16 +30,6 @@ export function DashboardHome() {
   const { data: past = [], isLoading: pastLoading } = usePastMeetingsQuery();
   const { data: activity = [], isLoading: activityLoading } = useActivityQuery(8);
 
-  if (isError) {
-    return (
-      <ErrorState
-        title="Failed to load dashboard"
-        message="Could not fetch dashboard data. Please try again."
-        onRetry={() => void refetch()}
-      />
-    );
-  }
-
   const stats = data?.stats;
   const displayName = user?.displayName ?? user?.walletAddress?.split(".")[0] ?? "there";
 
@@ -55,13 +45,16 @@ export function DashboardHome() {
   return (
     <div className="page-container space-y-8 py-6 md:py-8">
       <WelcomeHero name={displayName} />
+      {isError && (
+        <ErrorState
+          title="Dashboard stats unavailable"
+          message="Meetings still work. Retry to reload the summary cards."
+          onRetry={() => void refetch()}
+        />
+      )}
       <QuickActions />
 
-      <StatsGrid
-        loading={isLoading}
-        columns={statCards.length as 2 | 3 | 4}
-        stats={statCards}
-      />
+      <StatsGrid loading={isLoading} columns={statCards.length as 2 | 3 | 4} stats={statCards} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <UpcomingMeetingsCard meetings={upcoming} loading={upcomingLoading} />

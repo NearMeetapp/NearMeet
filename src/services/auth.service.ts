@@ -7,7 +7,12 @@ import type { WalletProvider } from "@prisma/client";
 import { logAuthEvent } from "@/lib/auth/audit";
 import { AUTH_RATE_LIMITS, NONCE_EXPIRY_MINUTES } from "@/lib/auth/constants";
 import { generateCsrfToken } from "@/lib/auth/csrf-server";
-import { buildAuthMessage, getAuthRecipient, nonceHexToBuffer } from "@/lib/auth/message";
+import {
+  buildAuthMessage,
+  getDomainFromAuthMessage,
+  nonceHexToBuffer,
+  resolveAuthRecipient,
+} from "@/lib/auth/message";
 import { verifyNearSignature } from "@/lib/auth/near-signature";
 import {
   createAccessToken,
@@ -24,6 +29,7 @@ import { checkRateLimit } from "@/utils/rate-limit";
 export interface RequestMeta {
   ipAddress?: string | null;
   userAgent?: string | null;
+  host?: string | null;
 }
 
 export interface NonceResult {
@@ -72,7 +78,7 @@ export const authService = {
       throw new Error("Rate limit exceeded for nonce generation");
     }
 
-    const recipient = getAuthRecipient(env.NEXT_PUBLIC_APP_URL);
+    const recipient = resolveAuthRecipient(env.NEXT_PUBLIC_APP_URL, meta.host);
     const nonceBytes = randomBytes(32);
     const nonce = nonceBytes.toString("hex");
     const issuedAt = Date.now();
@@ -105,10 +111,7 @@ export const authService = {
     return { nonce, message, recipient, expiresAt, walletId: wallet.id };
   },
 
-  async verifyWallet(
-    input: VerifyWalletInput,
-    meta: RequestMeta = {},
-  ): Promise<AuthTokensResult> {
+  async verifyWallet(input: VerifyWalletInput, meta: RequestMeta = {}): Promise<AuthTokensResult> {
     const { walletAddress, signature, publicKey, nonce, provider } = input;
 
     const rateKey = `verify:${meta.ipAddress ?? walletAddress}`;
@@ -162,7 +165,9 @@ export const authService = {
       throw new Error("Invalid or expired nonce");
     }
 
-    const recipient = getAuthRecipient(env.NEXT_PUBLIC_APP_URL);
+    const recipient =
+      getDomainFromAuthMessage(walletNonce.message) ??
+      resolveAuthRecipient(env.NEXT_PUBLIC_APP_URL, meta.host);
     let nonceBuffer: Buffer;
 
     try {
@@ -253,7 +258,11 @@ export const authService = {
     const refreshTokenHash = await hashToken(refreshTokenRaw);
     const csrfToken = generateCsrfToken();
 
-    const { token: accessToken, expiresAt, tokenHash } = await createAccessToken({
+    const {
+      token: accessToken,
+      expiresAt,
+      tokenHash,
+    } = await createAccessToken({
       sub: user.id,
       sessionId,
       walletAddress,
@@ -315,10 +324,7 @@ export const authService = {
     };
   },
 
-  async refreshSession(
-    refreshTokenRaw: string,
-    meta: RequestMeta = {},
-  ): Promise<AuthTokensResult> {
+  async refreshSession(refreshTokenRaw: string, meta: RequestMeta = {}): Promise<AuthTokensResult> {
     const rateKey = `refresh:${meta.ipAddress ?? "unknown"}`;
     const limit = checkRateLimit(
       rateKey,
@@ -376,7 +382,11 @@ export const authService = {
     const displayName = storedToken.user.profile?.displayName ?? null;
     const profileImage = storedToken.user.profile?.avatarUrl ?? null;
 
-    const { token: accessToken, expiresAt, tokenHash } = await createAccessToken({
+    const {
+      token: accessToken,
+      expiresAt,
+      tokenHash,
+    } = await createAccessToken({
       sub: storedToken.userId,
       sessionId,
       walletAddress,

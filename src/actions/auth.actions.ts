@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { WalletProvider } from "@prisma/client";
 
@@ -15,7 +15,10 @@ import type { VerifySignatureInput } from "@/types/auth.types";
 
 export async function connectWallet(walletAddress: string, walletId: string) {
   const provider = mapWalletIdToProvider(walletId) as WalletProvider;
-  const result = await authService.generateNonce(walletAddress, provider);
+  const headerStore = await headers();
+  const result = await authService.generateNonce(walletAddress, provider, {
+    host: headerStore.get("x-forwarded-host") ?? headerStore.get("host"),
+  });
   return {
     nonce: result.nonce,
     message: result.message,

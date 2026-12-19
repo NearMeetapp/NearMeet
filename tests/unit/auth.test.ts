@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { buildAuthMessage, getAuthRecipient, nonceHexToBuffer } from "@/lib/auth/message";
+import {
+  buildAuthMessage,
+  getAuthRecipient,
+  getDomainFromAuthMessage,
+  nonceHexToBuffer,
+  resolveAuthRecipient,
+} from "@/lib/auth/message";
 import { validateCsrfToken } from "@/lib/auth/csrf";
 import { parseExpiryMs } from "@/lib/auth/session-utils";
 import { verifySignatureSchema } from "@/lib/validations/auth.schema";
@@ -19,6 +25,25 @@ describe("buildAuthMessage", () => {
 describe("getAuthRecipient", () => {
   it("extracts hostname from URL", () => {
     expect(getAuthRecipient("https://nearmeet.app/dashboard")).toBe("nearmeet.app");
+  });
+});
+
+describe("resolveAuthRecipient", () => {
+  it("uses the Vercel host while the custom domain is not attached", () => {
+    expect(resolveAuthRecipient("https://nearmeet.live", "near-meet-ashy.vercel.app")).toBe(
+      "near-meet-ashy.vercel.app",
+    );
+  });
+
+  it("keeps the configured domain for unknown hosts", () => {
+    expect(resolveAuthRecipient("https://nearmeet.live", "evil.example")).toBe("nearmeet.live");
+  });
+});
+
+describe("getDomainFromAuthMessage", () => {
+  it("reads the signed domain", () => {
+    const message = buildAuthMessage("abc123", "near-meet-ashy.vercel.app", 1000);
+    expect(getDomainFromAuthMessage(message)).toBe("near-meet-ashy.vercel.app");
   });
 });
 

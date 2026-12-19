@@ -22,11 +22,16 @@ export function getRequestMeta(request: NextRequest) {
       request.headers.get("x-real-ip") ??
       null,
     userAgent: request.headers.get("user-agent"),
+    host: request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
   };
 }
 
 export function setAuthCookies(response: NextResponse, tokens: AuthTokensResult): void {
-  response.cookies.set(JWT_COOKIE_NAME, tokens.accessToken, getAccessTokenCookieOptions(tokens.expiresAt));
+  response.cookies.set(
+    JWT_COOKIE_NAME,
+    tokens.accessToken,
+    getAccessTokenCookieOptions(tokens.expiresAt),
+  );
   response.cookies.set(REFRESH_COOKIE_NAME, tokens.refreshToken, getRefreshTokenCookieOptions());
   response.cookies.set(CSRF_COOKIE_NAME, tokens.csrfToken, getCsrfCookieOptions());
 }

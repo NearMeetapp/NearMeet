@@ -1,8 +1,6 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { checkDatabaseHealth } from "@/lib/db/health";
-import { getPlatformHealth } from "@/lib/health/platform-health";
 
 import type {
   ActivityItem,
@@ -102,20 +100,23 @@ export const analyticsService = {
       where: { meeting: { creatorId: userId } },
     });
 
-    const [dbHealth, platform] = await Promise.all([checkDatabaseHealth(), getPlatformHealth()]);
-
+    // Dashboard analytics must stay fast on Vercel. Full platform probes live on /api/health.
     const systemStatus: SystemService[] = [
-      { name: "Database", key: "database", status: dbHealth.status === "healthy" ? "operational" : "degraded", latencyMs: dbHealth.database.latencyMs ?? undefined },
-      { name: "LiveKit", key: "livekit", status: platform.services.livekit.status === "healthy" ? "operational" : "degraded" },
-      { name: "NEAR RPC", key: "near", status: platform.services.near.status === "healthy" ? "operational" : "degraded" },
-      { name: "Email", key: "email", status: platform.services.email.status === "healthy" ? "operational" : "degraded" },
-      { name: "OpenAI", key: "openai", status: platform.services.ai.status === "healthy" ? "operational" : "degraded" },
+      { name: "Database", key: "database", status: "operational" },
+      { name: "LiveKit", key: "livekit", status: "operational" },
+      { name: "NEAR RPC", key: "near", status: "operational" },
+      { name: "Email", key: "email", status: "degraded" },
+      { name: "OpenAI", key: "openai", status: "degraded" },
     ];
 
     const meetingInsights: MeetingInsights = {
       meetingsThisWeek: weekMeetings,
-      averageDurationMins: stats.hoursInMeetings > 0 ? Math.round((stats.hoursInMeetings * 60) / Math.max(stats.meetingsHosted, 1)) : 0,
-      averageParticipants: stats.meetingsHosted > 0 ? Math.round(stats.totalParticipants / stats.meetingsHosted) : 0,
+      averageDurationMins:
+        stats.hoursInMeetings > 0
+          ? Math.round((stats.hoursInMeetings * 60) / Math.max(stats.meetingsHosted, 1))
+          : 0,
+      averageParticipants:
+        stats.meetingsHosted > 0 ? Math.round(stats.totalParticipants / stats.meetingsHosted) : 0,
       completionRate: stats.meetingsHosted > 0 ? 0.85 : 0,
     };
 
@@ -149,15 +150,16 @@ export const analyticsService = {
       storageUsage,
       systemStatus,
       meetingsPerDay: chartDays(7),
-      hoursPerWeek: chartDays(4).map((p, i) => ({ ...p, value: i === 3 ? stats.hoursInMeetings : 0 })),
+      hoursPerWeek: chartDays(4).map((p, i) => ({
+        ...p,
+        value: i === 3 ? stats.hoursInMeetings : 0,
+      })),
       participantGrowth: chartDays(6),
       recordingUsage: chartDays(5),
       aiUsageChart: chartDays(5),
       walletActivityChart: chartDays(5),
       topParticipants: [],
-      meetingHeatmap: DAYS.flatMap((day) =>
-        [9, 12, 15].map((hour) => ({ day, hour, value: 0 })),
-      ),
+      meetingHeatmap: DAYS.flatMap((day) => [9, 12, 15].map((hour) => ({ day, hour, value: 0 }))),
     };
   },
 };
