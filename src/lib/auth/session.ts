@@ -9,9 +9,10 @@ import { hashString } from "@/utils/crypto";
 
 import type { AuthSession } from "@/types/auth.types";
 
+import { getJwtSecret } from "./jwt-secret";
 import { parseExpiryMs } from "./session-utils";
 
-const JWT_SECRET = new TextEncoder().encode(env.JWT_SECRET);
+const JWT_SECRET = new TextEncoder().encode(getJwtSecret());
 
 export interface SessionTokenPayload {
   sub: string;

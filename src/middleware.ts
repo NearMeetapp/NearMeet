@@ -7,6 +7,7 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose/jwt/verify";
 
 import { JWT_COOKIE_NAME } from "@/lib/auth/constants";
+import { getJwtSecret } from "@/lib/auth/jwt-secret";
 
 const protectedRoutes = [
   "/dashboard",
@@ -20,10 +21,8 @@ const protectedRoutes = [
 const authRoutes = ["/auth/loading", "/auth/error", "/auth/success"];
 
 async function isValidSession(token: string): Promise<boolean> {
-  if (!process.env.JWT_SECRET) return false;
-
   try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+    const secret = new TextEncoder().encode(getJwtSecret());
     const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
     return payload.type === "access";
   } catch {

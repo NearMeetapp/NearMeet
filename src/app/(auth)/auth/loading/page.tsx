@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 import { WalletConnectButton } from "@/components/common/wallet-connect-button";
@@ -21,10 +21,16 @@ function statusCopy(status: string, step: "connect" | "sign" | "redirect") {
   return null;
 }
 
+function safeRedirect(value: string | null): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/auth")) {
+    return "/dashboard";
+  }
+  return value;
+}
+
 function AuthLoadingContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/dashboard";
+  const redirect = safeRedirect(searchParams.get("redirect"));
 
   const wallet = useWallet();
   const { isSessionAuthenticated, refetch } = useAuth();
@@ -60,18 +66,18 @@ function AuthLoadingContent() {
       }
       signInFailedRef.current = false;
       setStep("redirect");
-      router.replace(redirect);
+      window.location.replace(redirect);
     } catch {
       signInFailedRef.current = true;
       signingRef.current = false;
     }
-  }, [wallet, refetch, router, redirect]);
+  }, [wallet, refetch, redirect]);
 
   useEffect(() => {
     if (isSessionAuthenticated) {
-      router.replace(redirect);
+      window.location.replace(redirect);
     }
-  }, [isSessionAuthenticated, redirect, router]);
+  }, [isSessionAuthenticated, redirect]);
 
   useEffect(() => {
     if (wallet.isConnected && step === "connect" && !isSessionAuthenticated) {
