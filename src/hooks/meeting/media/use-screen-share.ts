@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
-import { useTrackToggle, useParticipants } from "@livekit/components-react";
-import { Track } from "livekit-client";
+import { useCallback, useEffect, useState } from "react";
+import { useLocalParticipant, useParticipants } from "@livekit/components-react";
 
 import { useScreenShareStore } from "@/stores/screen-share.store";
 import { useParticipantGridStore } from "@/stores/participant-grid.store";
@@ -16,13 +15,9 @@ function mapShareError(error: Error): MediaErrorInfo {
 }
 
 export function useScreenShare() {
-  const { buttonProps, enabled, pending } = useTrackToggle({
-    source: Track.Source.ScreenShare,
-    onDeviceError: (error) => {
-      useScreenShareStore.getState().setError(mapShareError(error));
-      useScreenShareStore.getState().setLoading(false);
-    },
-  });
+  const { localParticipant, isScreenShareEnabled } = useLocalParticipant();
+  const [pending, setPending] = useState(false);
+  const enabled = isScreenShareEnabled;
 
   const participants = useParticipants();
   const isSharing = useScreenShareStore((s) => s.isSharing);
@@ -46,10 +41,21 @@ export function useScreenShare() {
   }, [enabled, pending, participants, setSharing, setLoading, setPresenter, setLayoutMode]);
 
   const toggle = useCallback(() => {
+    const next = !localParticipant.isScreenShareEnabled;
     useScreenShareStore.getState().setError(null);
+    setPending(true);
     setLoading(true);
-    buttonProps.onClick?.({} as React.MouseEvent<HTMLButtonElement>);
-  }, [buttonProps, setLoading]);
+    void localParticipant
+      .setScreenShareEnabled(next)
+      .catch((error: unknown) => {
+        const mapped = mapShareError(error instanceof Error ? error : new Error("Screen share failed"));
+        useScreenShareStore.getState().setError(mapped);
+      })
+      .finally(() => {
+        setPending(false);
+        setLoading(false);
+      });
+  }, [localParticipant, setLoading]);
 
   const stop = useCallback(() => {
     if (enabled) toggle();

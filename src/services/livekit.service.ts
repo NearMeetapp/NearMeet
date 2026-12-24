@@ -23,6 +23,8 @@ import {
   transferLiveKitHost,
   syncPresenceToDatabase,
 } from "@/lib/livekit/server";
+import { updateLiveKitRoomMetadata } from "@/lib/livekit/rooms";
+import { meetingRequiresLobby } from "@/lib/meetings/lobby";
 import { buildRoomName } from "@/lib/livekit/utils";
 import { normalizeLiveKitRole } from "@/lib/livekit/permissions";
 import type {
@@ -38,6 +40,7 @@ async function getMeetingForLiveKit(meetingId: string, userId: string) {
   const meeting = await prisma.meeting.findFirst({
     where: { id: meetingId, deletedAt: null },
     include: {
+      settings: true,
       hosts: {
         include: {
           user: {
@@ -155,6 +158,12 @@ export const livekitService = {
     const wallet = await prisma.wallet.findFirst({
       where: { userId, deletedAt: null, isPrimary: true },
     });
+    const metadata = parseMeetingMetadata(meeting.metadata);
+    const lobbyOn = meetingRequiresLobby({
+      lobbyEnabled: meeting.settings?.lobbyEnabled,
+      waitingRoom: meeting.settings?.waitingRoom,
+      hostApproval: metadata.hostApproval,
+    });
     const role = normalizeLiveKitRole(input.role, isHost);
     const roomName = buildRoomName(meeting.code);
 
@@ -169,7 +178,7 @@ export const livekitService = {
         visibility: meeting.visibility,
         createdBy: userId,
         maxParticipants: meeting.maxParticipants,
-        waitingRoomEnabled: parseMeetingMetadata(meeting.metadata).hostApproval ?? true,
+        waitingRoomEnabled: lobbyOn,
         expiresAt: meeting.expiresAt,
       });
       await prisma.meeting.update({
@@ -179,6 +188,11 @@ export const livekitService = {
           livekitRoomSid: room.sid,
           livekitCreatedAt: new Date(),
         },
+      });
+    } else if (room.metadata && room.metadata.waitingRoomEnabled !== lobbyOn) {
+      room = await updateLiveKitRoomMetadata(meeting.id, roomName, {
+        ...room.metadata,
+        waitingRoomEnabled: lobbyOn,
       });
     }
 
@@ -200,7 +214,7 @@ export const livekitService = {
       meetingId: meeting.id,
       walletAddress: wallet?.address ?? hostWallet,
       workspaceId: meeting.workspaceId,
-      waitingRoom: role !== "HOST" && role !== "MODERATOR" && room.metadata?.waitingRoomEnabled,
+      waitingRoom: role !== "HOST" && role !== "MODERATOR" && lobbyOn,
     };
 
     if (role === "HOST") return generateHostToken(tokenInput);

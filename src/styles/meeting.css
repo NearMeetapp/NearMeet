@@ -14,16 +14,16 @@
   }
 
   .meeting-header {
-    @apply sticky top-0 z-50 flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3 sm:px-5;
-    background: hsl(0 0% 6% / 0.88);
-    border-color: hsl(0 0% 100% / 0.08);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    @apply sticky top-0 z-50 flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-5;
+    background: hsl(0 0% 8% / 0.55);
+    border-bottom: 1px solid hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(24px) saturate(1.35);
+    -webkit-backdrop-filter: blur(24px) saturate(1.35);
   }
 
   .dark .meeting-header,
   .meeting-chrome .meeting-header {
-    background: hsl(0 0% 6% / 0.92);
+    background: hsl(0 0% 8% / 0.55);
   }
 
   .meeting-title {
@@ -78,23 +78,27 @@
   }
 
   .meeting-control-bar {
-    @apply mx-auto flex max-w-3xl items-center justify-between gap-2 border px-3 py-2 sm:px-4 sm:py-2.5;
-    border-radius: 14px;
-    background: hsl(0 0% 9% / 0.94);
-    border-color: hsl(0 0% 100% / 0.1);
-    box-shadow: 0 12px 40px hsl(0 0% 0% / 0.45);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    @apply mx-auto flex w-full max-w-3xl items-center justify-between gap-2 px-2.5 py-2 sm:px-3;
+    border-radius: 22px;
+    background: hsl(0 0% 100% / 0.07);
+    border: 1px solid hsl(0 0% 100% / 0.12);
+    box-shadow:
+      0 18px 50px hsl(0 0% 0% / 0.35),
+      inset 0 1px 0 hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(28px) saturate(1.45);
+    -webkit-backdrop-filter: blur(28px) saturate(1.45);
+    transition: transform 180ms ease, background-color 180ms ease;
   }
 
   .meeting-control-btn {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-[10px] transition-colors;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-200;
     background: hsl(0 0% 100% / 0.06);
     color: hsl(0 0% 98%);
   }
 
   .meeting-control-btn:hover {
-    background: hsl(0 0% 100% / 0.1);
+    background: hsl(0 0% 100% / 0.14);
+    transform: translateY(-1px);
   }
 
   .meeting-control-btn-off {
@@ -124,10 +128,10 @@
 
   .meeting-panel {
     @apply flex h-full w-full max-w-sm flex-col border-l lg:max-w-xs;
-    background: hsl(0 0% 7% / 0.96);
+    background: hsl(0 0% 8% / 0.62);
     border-color: hsl(0 0% 100% / 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(28px) saturate(1.3);
+    -webkit-backdrop-filter: blur(28px) saturate(1.3);
   }
 
   .meeting-panel-header {
@@ -171,7 +175,57 @@
 
   .meeting-stage-bg {
     background:
-      radial-gradient(ellipse 70% 50% at 50% -10%, hsl(158 100% 46% / 0.08), transparent 55%),
-      hsl(0 0% 4%);
+      radial-gradient(ellipse 80% 55% at 50% -15%, hsl(158 64% 42% / 0.16), transparent 58%),
+      radial-gradient(ellipse 40% 30% at 100% 100%, hsl(210 80% 46% / 0.08), transparent 60%),
+      linear-gradient(180deg, hsl(0 0% 7%), hsl(0 0% 4%) 40%, hsl(160 12% 5%));
+  }
+
+  .meeting-lobby {
+    @apply flex min-h-dvh items-center justify-center px-4 py-10;
+  }
+
+  .meeting-lobby-card {
+    @apply flex w-full max-w-md flex-col items-center px-6 py-7 text-center;
+    border-radius: 28px;
+    background: hsl(0 0% 100% / 0.06);
+    border: 1px solid hsl(0 0% 100% / 0.12);
+    box-shadow: 0 24px 80px hsl(0 0% 0% / 0.45);
+    backdrop-filter: blur(28px) saturate(1.4);
+    -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  }
+
+  .meeting-lobby-preview {
+    @apply relative mt-6 aspect-video w-full overflow-hidden;
+    border-radius: 20px;
+    background: hsl(0 0% 0% / 0.45);
+    border: 1px solid hsl(0 0% 100% / 0.08);
+  }
+
+  .meeting-admit-bar {
+    @apply mb-3 flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4;
+    border-radius: 16px;
+    background: hsl(0 0% 100% / 0.08);
+    border: 1px solid hsl(158 70% 50% / 0.28);
+    box-shadow: 0 10px 40px hsl(0 0% 0% / 0.28);
+    backdrop-filter: blur(22px) saturate(1.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  }
+
+  .meeting-admit-btn {
+    @apply inline-flex h-8 items-center gap-1 rounded-[10px] px-2.5 text-xs font-medium text-[#10211a];
+    background: hsl(158 72% 52%);
+  }
+
+  .meeting-admit-btn:hover {
+    background: hsl(158 72% 58%);
+  }
+
+  .meeting-deny-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-white/80;
+    background: hsl(0 0% 100% / 0.08);
+  }
+
+  .meeting-deny-btn:hover {
+    background: hsl(2 70% 48% / 0.35);
   }
 }

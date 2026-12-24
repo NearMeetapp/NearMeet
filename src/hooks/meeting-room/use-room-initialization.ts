@@ -10,6 +10,8 @@ import { createMeetingRoomError, mapErrorToMeetingRoomError } from "@/lib/meetin
 import { useMeetingRoomStore } from "@/stores/meeting-room.store";
 import type { MeetingDetail } from "@/types/meeting.types";
 import type { MeetingLoadingStage, MeetingRoomContext } from "@/types/meeting-room.types";
+import { meetingRequiresLobby } from "@/lib/meetings/lobby";
+import { useMeetingStore } from "@/stores/meeting.store";
 import { isValidMeetingCode, normalizeMeetingCode } from "@/utils/meeting-code";
 
 async function fetchMeetingByCode(code: string): Promise<MeetingDetail> {
@@ -116,7 +118,7 @@ export function useRoomInitialization(meetingIdParam: string) {
       const meeting = await fetchMeetingByParam(meetingIdParam);
       validateMeetingAccess(meeting, isAuthenticated);
 
-      const isHost =
+      const hostBySession =
         !!session?.userId &&
         (meeting.creatorId === session.userId || meeting.hostWallet === session.walletAddress);
 
@@ -131,15 +133,25 @@ export function useRoomInitialization(meetingIdParam: string) {
       await runStage("generating_token");
       const token = await tokenMutation.mutateAsync({
         meetingId: meeting.id,
-        role: isHost ? "HOST" : "PARTICIPANT",
+        role: hostBySession ? "HOST" : "PARTICIPANT",
         displayName: session?.displayName ?? undefined,
+      });
+
+      const isHost = hostBySession || token.role === "HOST" || token.role === "MODERATOR";
+      const requiresLobby = !isHost && meetingRequiresLobby(meeting.settings);
+
+      useMeetingStore.getState().setMeeting({
+        meetingId: meeting.id,
+        meetingCode: meeting.code,
+        meetingName: meeting.name,
+        isHost,
+        lobbyEnabled: meetingRequiresLobby(meeting.settings),
+        status: "connecting",
       });
 
       await runStage("preparing_devices");
       await runStage("connecting");
       await runStage("joining_room");
-
-      const requiresLobby = meeting.settings?.waitingRoom ?? meeting.settings?.lobbyEnabled ?? false;
 
       return { meeting, token, isHost, requiresLobby };
     } catch (error) {

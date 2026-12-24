@@ -9,6 +9,8 @@ import {
 import { Track } from "livekit-client";
 import type { TrackReferenceOrPlaceholder } from "@livekit/components-react";
 
+import { participantIsWaiting } from "@/utils/livekit/waiting-participant";
+
 import { useParticipantGridStore } from "@/stores/participant-grid.store";
 import { calculateGridLayout, getTilesPerPage } from "@/utils/media/grid-layout";
 
@@ -30,7 +32,7 @@ function dedupeParticipantTracks(tracks: TrackReferenceOrPlaceholder[]): TrackRe
 }
 
 export function useParticipantsMedia() {
-  const participants = useParticipants();
+  const participants = useParticipants().filter((participant) => !participantIsWaiting(participant));
   const { localParticipant } = useLocalParticipant();
   const rawTracks = useTracks(
     [
@@ -38,7 +40,7 @@ export function useParticipantsMedia() {
       { source: Track.Source.ScreenShare, withPlaceholder: true },
     ],
     { onlySubscribed: false },
-  );
+  ).filter((track) => !track.participant || !participantIsWaiting(track.participant));
 
   const tracks = useMemo(() => dedupeParticipantTracks(rawTracks), [rawTracks]);
 

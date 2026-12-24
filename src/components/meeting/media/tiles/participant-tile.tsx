@@ -50,7 +50,10 @@ export const ParticipantTile = memo(function ParticipantTile({
       animate={{ opacity: 1, scale: 1 }}
       exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.2 }}
-      className={cn("relative aspect-video w-full overflow-hidden rounded-xl bg-muted/20", className)}
+      className={cn(
+        "relative aspect-video w-full overflow-hidden rounded-[22px] bg-white/[0.04] shadow-[0_16px_50px_hsl(0_0%_0%/0.28)] ring-1 ring-white/10",
+        className,
+      )}
       role="gridcell"
       aria-label={`${displayName}${isLocal ? ", you" : ""}${isSpeaking ? ", speaking" : ""}`}
     >

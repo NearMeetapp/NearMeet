@@ -50,13 +50,8 @@ export const TileOverlay = memo(function TileOverlay({
           aria-hidden="true"
         />
       )}
-      {isMuted && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40" aria-hidden="true">
-          <MicOff className="h-8 w-8 text-white/80" />
-        </div>
-      )}
       {isCameraOff && !isScreenSharing && (
-        <div className="absolute right-2 top-2 rounded-full bg-black/50 p-1" aria-label="Camera off">
+        <div className="absolute right-2 top-2 rounded-full bg-black/45 p-1.5 backdrop-blur-md" aria-label="Camera off">
           <VideoOff className="h-3.5 w-3.5 text-white" />
         </div>
       )}

@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
-import { useLocalParticipant, useTrackToggle } from "@livekit/components-react";
-import { Track } from "livekit-client";
+import { useCallback, useEffect, useState } from "react";
+import { useLocalParticipant } from "@livekit/components-react";
 
 import { useMediaStore } from "@/stores/media.store";
 import { useDeviceStore } from "@/stores/device.store";
 import type { MediaErrorInfo } from "@/types/media.types";
+import { setLocalMicrophone } from "./publish-local-media";
 
 function mapMicError(error: Error): MediaErrorInfo {
   const name = error.name?.toLowerCase() ?? "";
@@ -20,19 +20,9 @@ function mapMicError(error: Error): MediaErrorInfo {
 }
 
 export function useMicrophone() {
-  const { buttonProps, enabled, pending } = useTrackToggle({
-    source: Track.Source.Microphone,
-    captureOptions: {
-      deviceId: useDeviceStore.getState().selectedMicrophoneId ?? undefined,
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true,
-    },
-    onDeviceError: (error) => {
-      useMediaStore.getState().setMicError(mapMicError(error));
-      useMediaStore.getState().setMicState("error");
-    },
-  });
+  const { localParticipant, isMicrophoneEnabled, lastMicrophoneError } = useLocalParticipant();
+  const [pending, setPending] = useState(false);
+  const enabled = isMicrophoneEnabled;
 
   const micState = useMediaStore((s) => s.micState);
   const micError = useMediaStore((s) => s.micError);
@@ -40,7 +30,12 @@ export function useMicrophone() {
   const setMicState = useMediaStore((s) => s.setMicState);
   const setMicLevel = useMediaStore((s) => s.setMicLevel);
   const setMicEnabled = useDeviceStore((s) => s.setMicrophoneEnabled);
-  const { localParticipant } = useLocalParticipant();
+
+  useEffect(() => {
+    if (lastMicrophoneError) {
+      useMediaStore.getState().setMicError(mapMicError(lastMicrophoneError));
+    }
+  }, [lastMicrophoneError]);
 
   useEffect(() => {
     if (pending) setMicState("loading");
@@ -64,9 +59,21 @@ export function useMicrophone() {
   }, [localParticipant, enabled, setMicLevel]);
 
   const toggle = useCallback(() => {
+    const next = !localParticipant.isMicrophoneEnabled;
     useMediaStore.getState().setMicError(null);
-    buttonProps.onClick?.({} as React.MouseEvent<HTMLButtonElement>);
-  }, [buttonProps]);
+    setPending(true);
+    void setLocalMicrophone(
+      localParticipant,
+      next,
+      useDeviceStore.getState().selectedMicrophoneId,
+    )
+      .catch((error: unknown) => {
+        const mapped = mapMicError(error instanceof Error ? error : new Error("Microphone failed"));
+        useMediaStore.getState().setMicError(mapped);
+        useMediaStore.getState().setMicState("error");
+      })
+      .finally(() => setPending(false));
+  }, [localParticipant]);
 
   return { enabled, pending, micState, micError, micLevel, toggle };
 }

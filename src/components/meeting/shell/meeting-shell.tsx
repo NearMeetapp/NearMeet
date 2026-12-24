@@ -12,6 +12,11 @@ import { MeetingError } from "@/components/meeting/loading/meeting-error";
 import { MeetingLoading } from "@/components/meeting/loading/meeting-loading";
 import { MediaExperience } from "@/components/meeting/media/media-experience";
 import { MeetingReconnectOverlay } from "@/components/meeting/shell/meeting-reconnect";
+import {
+  GuestLobby,
+  HostAdmitBar,
+  useMeetingAdmission,
+} from "@/components/meeting/shell/meeting-admission";
 import { MeetingSidebar } from "@/components/meeting/sidebar/meeting-sidebar";
 import { livekitPublicConfig } from "@/config/livekit";
 import {
@@ -21,7 +26,6 @@ import {
   useRoomStatus,
 } from "@/hooks/meeting-room";
 import { useAuth } from "@/hooks/use-auth";
-import { useDeviceStore } from "@/stores/device.store";
 import { useMeetingRoomStore } from "@/stores/meeting-room.store";
 import type { MeetingRoomContext } from "@/types/meeting-room.types";
 
@@ -40,8 +44,6 @@ function MeetingShellInner({ meetingIdParam }: MeetingShellProps) {
   const { isLoading: authLoading } = useAuth();
   const { leaveMeeting } = useMeetingLifecycle();
   const { lifecycleState: status } = useRoomStatus();
-  const audioEnabled = useDeviceStore((s) => s.isMicrophoneEnabled);
-  const videoEnabled = useDeviceStore((s) => s.isCameraEnabled);
 
   const runInit = useCallback(async () => {
     const result = await initialize();
@@ -95,8 +97,8 @@ function MeetingShellInner({ meetingIdParam }: MeetingShellProps) {
         token={token.token}
         serverUrl={serverUrl}
         connect={connect}
-        audio={audioEnabled}
-        video={videoEnabled}
+        audio={false}
+        video={false}
         onDisconnected={handleDisconnected}
         onError={() => scheduleReconnect()}
         options={{
@@ -105,14 +107,11 @@ function MeetingShellInner({ meetingIdParam }: MeetingShellProps) {
           dynacast: true,
         }}
       >
-        <MeetingLayout
-          header={<MeetingHeader />}
-          sidebar={<MeetingSidebar />}
-          footer={null}
-        >
-          <MeetingWallpaper />
-          <MediaExperience onLeave={leaveMeeting} />
-        </MeetingLayout>
+        <MeetingStage
+          requiresLobby={context.requiresLobby}
+          isHost={context.isHost}
+          onLeave={leaveMeeting}
+        />
         <RoomAudioRenderer />
       </LiveKitRoom>
       {status === "reconnecting" && (
@@ -125,6 +124,30 @@ function MeetingShellInner({ meetingIdParam }: MeetingShellProps) {
         />
       )}
     </>
+  );
+}
+
+function MeetingStage({
+  requiresLobby,
+  isHost,
+  onLeave,
+}: {
+  requiresLobby: boolean;
+  isHost: boolean;
+  onLeave: () => void;
+}) {
+  const admitted = useMeetingAdmission(requiresLobby, isHost);
+
+  if (!admitted) {
+    return <GuestLobby onLeave={onLeave} />;
+  }
+
+  return (
+    <MeetingLayout header={<MeetingHeader />} sidebar={<MeetingSidebar />} footer={null}>
+      <MeetingWallpaper />
+      <HostAdmitBar />
+      <MediaExperience onLeave={onLeave} />
+    </MeetingLayout>
   );
 }
 

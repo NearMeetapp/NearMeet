@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { useLocalParticipant, useParticipants } from "@livekit/components-react";
 import { ConnectionQuality } from "livekit-client";
 
+import { participantIsWaiting } from "@/utils/livekit/waiting-participant";
 import { mapLiveKitQuality } from "@/utils/media/grid-layout";
 import { useParticipantGridStore } from "@/stores/participant-grid.store";
 import { useReactionStore } from "@/stores/reaction.store";
@@ -39,7 +40,7 @@ export function useParticipantsPanel() {
   const entries: ParticipantPanelEntry[] = useMemo(() => {
     return participants.map((p) => {
       const meta = parseMetadata(p.metadata);
-      const isWaiting = !p.permissions?.canPublish && !p.isLocal;
+      const isWaiting = participantIsWaiting(p);
       return {
         identity: p.identity,
         displayName: p.name || meta?.displayName || p.identity,
