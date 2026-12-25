@@ -51,7 +51,10 @@ export const MeetingSidebar = memo(function MeetingSidebar({ className }: Meetin
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 12, opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className={cn("meeting-panel meeting-chrome fixed bottom-[88px] right-4 z-40", className)}
+          className={cn(
+            "meeting-panel meeting-chrome fixed bottom-[5.75rem] right-3 z-40 max-sm:left-3 sm:bottom-[88px] sm:right-4",
+            className,
+          )}
           aria-label={TITLES[activeTab]}
         >
           <div className="meeting-panel-header">

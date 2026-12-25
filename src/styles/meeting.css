@@ -123,6 +123,29 @@
     background: #d93025;
   }
 
+  @media (max-width: 639px) {
+    .meeting-control-btn {
+      height: 2.5rem !important;
+      width: 2.5rem !important;
+    }
+
+    .meeting-leave-btn {
+      height: 2.5rem;
+      width: 2.75rem;
+    }
+
+    .meeting-control-bar {
+      max-width: 100%;
+    }
+
+    .meeting-panel {
+      right: 0.75rem;
+      left: 0.75rem;
+      width: auto;
+      height: min(70dvh, calc(100dvh - 8.5rem));
+    }
+  }
+
   .meeting-panel {
     @apply flex w-[min(360px,calc(100vw-1.5rem))] flex-col overflow-hidden;
     height: min(640px, calc(100dvh - 7.5rem));

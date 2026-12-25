@@ -45,7 +45,7 @@ export function DashboardNavbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b border-[#e8eaed] bg-white px-4 text-[#202124] dark:border-white/10 dark:bg-[#1e2420] dark:text-[#e8eaed] lg:px-6">
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 overflow-x-auto border-b border-[#e8eaed] bg-white px-3 text-[#202124] dark:border-white/10 dark:bg-[#1e2420] dark:text-[#e8eaed] sm:gap-4 sm:px-4 lg:px-6">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">

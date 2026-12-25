@@ -161,18 +161,18 @@ export function DashboardHome() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 px-4 py-3 sm:px-6">
+        <header className="flex flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:px-6">
           <button
             type="button"
-            className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm text-[#444746] hover:bg-[#f0f4f9] dark:text-[#c4c7c5] dark:hover:bg-white/10 sm:hidden"
+            className="inline-flex h-10 items-center gap-2 rounded-full px-2 text-sm text-[#444746] hover:bg-[#f0f4f9] dark:text-[#c4c7c5] dark:hover:bg-white/10 sm:hidden"
             onClick={() => setNavOpen(true)}
+            aria-label="Show navigation"
           >
             <PanelLeft className="h-5 w-5" aria-hidden />
-            Menu
           </button>
           <BrandLogo href="/dashboard" variant="wordmark" className="mr-1 hidden md:flex" />
           <form
-            className="mx-auto flex w-full max-w-xl items-center gap-2"
+            className="order-last flex w-full min-w-0 items-center gap-2 sm:order-none sm:mx-auto sm:max-w-xl"
             onSubmit={(event) => {
               event.preventDefault();
               void join();
@@ -202,10 +202,10 @@ export function DashboardHome() {
           </form>
           <NewMeetingMenu />
           <div className="ml-auto flex items-center gap-1">
-            <IconLink href="/features" label="Help">
+            <IconLink href="/features" label="Help" className="hidden sm:inline-flex">
               <HelpCircle className="h-5 w-5" />
             </IconLink>
-            <IconLink href="/settings" label="Settings">
+            <IconLink href="/settings" label="Settings" className="hidden sm:inline-flex">
               <Settings className="h-5 w-5" />
             </IconLink>
             <UserMenu />
@@ -216,8 +216,8 @@ export function DashboardHome() {
           <RailLink href="/history" label="Calls" icon={Phone} />
         </div>
 
-        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-16 pt-6 sm:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 pb-16 pt-4 sm:px-8 sm:pt-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <button
               type="button"
               className="inline-flex items-center gap-2 text-2xl font-normal tracking-tight"
@@ -229,16 +229,20 @@ export function DashboardHome() {
               {dateLabel}
               <Calendar className="h-5 w-5 text-[#444746] dark:text-[#c4c7c5]" aria-hidden />
             </button>
-            <div className="flex items-center gap-1">
+            <div className="flex w-full min-w-0 items-center gap-0.5 sm:w-auto sm:gap-1">
               <button
                 type="button"
-                className="rounded-full p-2 hover:bg-[#f0f4f9] dark:hover:bg-white/10"
+                className="shrink-0 rounded-full p-1.5 hover:bg-[#f0f4f9] dark:hover:bg-white/10 sm:p-2"
                 aria-label="Previous week"
                 onClick={() => setWeekStart((start) => addDays(start, -7))}
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <div className="flex items-center gap-1 sm:gap-2" role="listbox" aria-label="Week">
+              <div
+                className="flex min-w-0 flex-1 items-center justify-between gap-0.5 sm:gap-2"
+                role="listbox"
+                aria-label="Week"
+              >
                 {days.map((day) => {
                   const active = sameDay(day, selected);
                   const current = sameDay(day, today);
@@ -249,12 +253,12 @@ export function DashboardHome() {
                       role="option"
                       aria-selected={active}
                       onClick={() => setSelected(startOfDay(day))}
-                      className="flex w-10 flex-col items-center gap-1 text-[11px] font-medium tracking-wide text-[#444746] dark:text-[#c4c7c5]"
+                      className="flex w-8 flex-col items-center gap-1 text-[10px] font-medium tracking-wide text-[#444746] dark:text-[#c4c7c5] sm:w-10 sm:text-[11px]"
                     >
                       {WEEKDAYS[day.getDay()]}
                       <span
                         className={cn(
-                          "flex h-9 w-9 items-center justify-center rounded-full text-sm",
+                          "flex h-8 w-8 items-center justify-center rounded-full text-sm sm:h-9 sm:w-9",
                           active && "bg-[#0b57d0] text-white",
                           !active && current && "text-[#0b57d0] dark:text-[#a8c7fa]",
                           !active && "hover:bg-[#f0f4f9] dark:hover:bg-white/10",
@@ -277,7 +281,7 @@ export function DashboardHome() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center gap-3 rounded-full bg-[#e8f0fe] px-4 py-3 text-sm text-[#041e49] dark:bg-[#394457] dark:text-[#d3e3fd]">
+          <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl bg-[#e8f0fe] px-4 py-3 text-sm text-[#041e49] dark:bg-[#394457] dark:text-[#d3e3fd] sm:flex-row sm:items-center sm:rounded-full">
             <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="font-medium">Your meeting is safe</p>
@@ -300,7 +304,7 @@ export function DashboardHome() {
             ) : meetings.length === 0 ? (
               <>
                 <EmptyDayArt />
-                <h1 className="mt-6 text-[28px] font-normal tracking-tight">
+                <h1 className="mt-6 px-2 text-xl font-normal tracking-tight sm:text-[28px]">
                   {isToday ? "No meetings scheduled for today" : `No meetings on ${dateLabel}`}
                 </h1>
                 <p className="mt-2 text-[#444746] dark:text-[#c4c7c5]">
@@ -439,16 +443,21 @@ function IconLink({
   href,
   label,
   children,
+  className,
 }: {
   href: string;
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className="rounded-full p-2 text-[#444746] hover:bg-[#f0f4f9] dark:text-[#c4c7c5] dark:hover:bg-white/10"
+      className={cn(
+        "rounded-full p-2 text-[#444746] hover:bg-[#f0f4f9] dark:text-[#c4c7c5] dark:hover:bg-white/10",
+        className,
+      )}
     >
       {children}
     </Link>

@@ -97,7 +97,7 @@ export const MeetingFooter = memo(function MeetingFooter({
   return (
     <footer
       className={cn(
-        "meeting-chrome pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-end justify-between gap-3 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5",
+        "meeting-chrome pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-end justify-center gap-2 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-between sm:gap-3 sm:px-5",
         className,
       )}
       role="toolbar"
@@ -119,7 +119,7 @@ export const MeetingFooter = memo(function MeetingFooter({
             onClick={toggleMic}
             aria-busy={micPending}
           />
-          <DeviceMenu label="Microphone options">
+          <DeviceMenu label="Microphone options" className="hidden sm:block">
             <DeviceSelector />
           </DeviceMenu>
         </div>
@@ -136,11 +136,12 @@ export const MeetingFooter = memo(function MeetingFooter({
               aria-hidden
             />
           )}
-          <DeviceMenu label="Camera options">
+          <DeviceMenu label="Camera options" className="hidden sm:block">
             <DeviceSelector />
           </DeviceMenu>
         </div>
         <ScreenShareButton
+          className="hidden sm:inline-flex"
           sharing={sharing}
           disabled={shareLoading || shareBlocked}
           onClick={toggleShare}
@@ -153,7 +154,7 @@ export const MeetingFooter = memo(function MeetingFooter({
               type="button"
               variant="ghost"
               size="icon"
-              className="meeting-control-btn"
+              className="meeting-control-btn hidden sm:inline-flex"
               aria-label="Send a reaction"
               disabled={reactionsBlocked}
             >
@@ -180,7 +181,10 @@ export const MeetingFooter = memo(function MeetingFooter({
           type="button"
           variant="ghost"
           size="icon"
-          className={cn("meeting-control-btn", isRaised && "meeting-control-btn-active")}
+          className={cn(
+            "meeting-control-btn hidden sm:inline-flex",
+            isRaised && "meeting-control-btn-active",
+          )}
           aria-label={isRaised ? "Lower hand" : "Raise hand"}
           aria-pressed={isRaised}
           onClick={toggleHand}
@@ -223,6 +227,30 @@ export const MeetingFooter = memo(function MeetingFooter({
                 {layoutMode === mode && <span className="ml-auto text-xs text-[#b7d4c3]">On</span>}
               </button>
             ))}
+            <div className="my-1 h-px bg-white/10 sm:hidden" />
+            <button
+              type="button"
+              className="meeting-menu-item sm:hidden"
+              disabled={shareLoading || shareBlocked}
+              onClick={() => {
+                toggleShare();
+                setMoreOpen(false);
+              }}
+            >
+              <MonitorUp className="h-4 w-4" />
+              {sharing ? "Stop sharing" : "Share screen"}
+            </button>
+            <button
+              type="button"
+              className="meeting-menu-item sm:hidden"
+              onClick={() => {
+                toggleHand();
+                setMoreOpen(false);
+              }}
+            >
+              <Hand className="h-4 w-4" />
+              {isRaised ? "Lower hand" : "Raise hand"}
+            </button>
             <div className="my-1 h-px bg-white/10" />
             <button
               type="button"
@@ -375,13 +403,21 @@ function MeetingMark() {
   );
 }
 
-function DeviceMenu({ label, children }: { label: string; children: ReactNode }) {
+function DeviceMenu({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="mr-1 flex h-8 w-5 items-center justify-center text-[#e8eaed]"
+          className={cn("mr-1 flex h-8 w-5 items-center justify-center text-[#e8eaed]", className)}
           aria-label={label}
         >
           <ChevronUp className="h-4 w-4" />

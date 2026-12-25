@@ -52,7 +52,10 @@ export const MeetingContent = memo(function MeetingContent({
 }) {
   return (
     <main
-      className={cn("flex min-h-0 flex-1 flex-col bg-[#1e2420] px-4 pb-28 pt-2 lg:px-6", className)}
+      className={cn(
+        "flex min-h-0 flex-1 flex-col bg-[#1e2420] px-3 pb-36 pt-2 sm:px-4 sm:pb-28 lg:px-6",
+        className,
+      )}
     >
       {children}
     </main>
