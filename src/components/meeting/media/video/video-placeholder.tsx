@@ -3,13 +3,13 @@
 import { memo } from "react";
 import { User } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 export interface VideoPlaceholderProps {
   name: string;
   walletAddress?: string;
   size?: "sm" | "md" | "lg";
+  subtitle?: string;
   className?: string;
 }
 
@@ -22,33 +22,38 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-function walletColor(address?: string): string {
-  if (!address) return "bg-primary/20 text-primary";
-  const hue = parseInt(address.slice(-4), 16) % 360;
-  return `bg-[hsl(${hue}_60%_35%)] text-white`;
-}
-
 export const VideoPlaceholder = memo(function VideoPlaceholder({
   name,
   walletAddress,
   size = "md",
+  subtitle,
   className,
 }: VideoPlaceholderProps) {
-  const avatarSize = size === "sm" ? "h-12 w-12 text-sm" : size === "lg" ? "h-24 w-24 text-2xl" : "h-16 w-16 text-lg";
+  const avatarSize =
+    size === "sm"
+      ? "h-14 w-14 text-base"
+      : size === "lg"
+        ? "h-28 w-28 text-3xl"
+        : "h-20 w-20 text-xl";
+  const label = initials(walletAddress ? walletAddress.slice(0, 8) : name);
 
   return (
     <div
       className={cn(
-        "flex h-full w-full items-center justify-center bg-muted/40",
+        "meeting-tile-off flex h-full w-full flex-col items-center justify-center",
         className,
       )}
-      aria-label={`${name} camera off`}
+      aria-label={subtitle ?? `${name} camera off`}
     >
-      <Avatar className={avatarSize}>
-        <AvatarFallback className={cn("font-medium", walletColor(walletAddress))}>
-          {walletAddress ? initials(walletAddress.slice(0, 8)) : initials(name) || <User className="h-5 w-5" />}
-        </AvatarFallback>
-      </Avatar>
+      <div
+        className={cn(
+          "flex items-center justify-center rounded-full bg-[#5d7366] font-medium text-[#f3f6f4] shadow-lg",
+          avatarSize,
+        )}
+      >
+        {label || <User className="h-8 w-8" />}
+      </div>
+      {subtitle && <p className="mt-4 text-sm text-white/85">{subtitle}</p>}
     </div>
   );
 });

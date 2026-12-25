@@ -1,13 +1,12 @@
 "use client";
 
 import { memo } from "react";
-import { Mic, MicOff, Pin, Video, VideoOff, MonitorUp } from "lucide-react";
+import { MicOff, Pin, MonitorUp } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ConnectionQualityLevel } from "@/types/media.types";
-import { QualityBadge } from "../connection/quality-badge";
 
 export interface TileOverlayProps {
   name: string;
@@ -33,12 +32,10 @@ export const TileOverlay = memo(function TileOverlay({
   isHost,
   isModerator,
   isMuted,
-  isCameraOff,
   isScreenSharing,
   isPinned,
   isSpeaking,
   isReconnecting,
-  quality = "unknown",
   onPin,
   className,
 }: TileOverlayProps) {
@@ -50,24 +47,25 @@ export const TileOverlay = memo(function TileOverlay({
           aria-hidden="true"
         />
       )}
-      {isCameraOff && !isScreenSharing && (
-        <div className="absolute right-2 top-2 rounded-full bg-black/45 p-1.5 backdrop-blur-md" aria-label="Camera off">
-          <VideoOff className="h-3.5 w-3.5 text-white" />
+      {isMuted && (
+        <div
+          className="absolute right-3 top-3 rounded-full bg-[#2c3a32]/85 p-1.5"
+          aria-label="Muted"
+        >
+          <MicOff className="h-4 w-4 text-white" />
         </div>
       )}
       <div
         className={cn(
-          "absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent p-2 pt-8",
+          "absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-4 py-3",
           className,
         )}
       >
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-          <span className="truncate text-xs font-medium text-white">{name}</span>
-          {isLocal && (
-            <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
-              You
-            </Badge>
-          )}
+          <span className="truncate text-sm font-medium text-white">
+            {name}
+            {isLocal ? " (You)" : ""}
+          </span>
           {isHost && (
             <Badge variant="default" className="h-5 px-1.5 text-[10px]">
               Host
@@ -97,13 +95,6 @@ export const TileOverlay = memo(function TileOverlay({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {isMuted ? (
-            <MicOff className="h-3.5 w-3.5 text-destructive" aria-label="Muted" />
-          ) : (
-            <Mic className="h-3.5 w-3.5 text-white/80" aria-label="Unmuted" />
-          )}
-          {!isCameraOff && <Video className="h-3.5 w-3.5 text-white/80" aria-label="Camera on" />}
-          <QualityBadge quality={quality} compact />
           {onPin && (
             <Button
               type="button"

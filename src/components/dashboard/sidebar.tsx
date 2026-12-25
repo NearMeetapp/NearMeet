@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   CreditCard,
   Globe,
+  History,
   LayoutDashboard,
   LogIn,
   Plus,
@@ -34,6 +35,7 @@ import { useUIStore } from "@/stores/ui.store";
 import { cn } from "@/lib/utils";
 
 const iconMap: Record<string, LucideIcon> = {
+  History,
   LayoutDashboard,
   Video,
   Calendar,
@@ -76,10 +78,12 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-          active
-            ? "bg-sidebar-accent text-sidebar-accent-foreground"
-            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+          "flex items-center gap-3 rounded-full px-3 py-2 text-sm transition-colors",
+          href === "/create-meeting"
+            ? "bg-[#1e8e3e] font-medium text-white hover:bg-[#188038]"
+            : active
+              ? "bg-[#c4eed0] font-medium text-[#0d652d] dark:bg-[#1e3a2a] dark:text-[#b7d4c3]"
+              : "text-[#444746] hover:bg-[#f0f4f9] dark:text-[#c4c7c5] dark:hover:bg-white/10",
           collapsed && "justify-center px-2",
         )}
       >
@@ -106,13 +110,15 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
     <TooltipProvider delayDuration={0}>
       <aside
         className={cn(
-          "flex h-full flex-col border-r bg-sidebar text-sidebar-foreground transition-all duration-300",
+          "flex h-full flex-col border-r border-[#e8eaed] bg-white text-[#202124] transition-all duration-300 dark:border-white/10 dark:bg-[#1e2420] dark:text-[#e8eaed]",
           collapsed ? "w-[68px]" : "w-64",
           mobile && "w-full border-r-0",
         )}
         aria-label="Dashboard navigation"
       >
-        <div className={cn("flex h-14 items-center border-b px-4", collapsed && "justify-center px-2")}>
+        <div
+          className={cn("flex h-14 items-center border-b px-4", collapsed && "justify-center px-2")}
+        >
           <BrandLogo
             href="/dashboard"
             variant={collapsed ? "mark" : "wordmark"}
@@ -127,7 +133,9 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
               className={cn("ml-auto", collapsed && "ml-0")}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
+              <ChevronLeft
+                className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")}
+              />
             </Button>
           )}
         </div>
@@ -142,8 +150,8 @@ export function DashboardSidebar({ mobile = false, onNavigate }: DashboardSideba
           {!collapsed && (
             <>
               <Separator className="my-4" />
-              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Quick Actions
+              <p className="mb-2 px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#80868b] dark:text-[#9aa0a6]">
+                Quick actions
               </p>
               <nav className="space-y-1" aria-label="Quick actions">
                 {dashboardQuickNav.map((item) => (

@@ -8,7 +8,6 @@ import { livekitPublicConfig } from "@/config/livekit";
 import { useDiagnosticsStore } from "@/stores/diagnostics.store";
 import { useMeetingRoomStore } from "@/stores/meeting-room.store";
 import { useMeetingStore } from "@/stores/meeting.store";
-import { useMediaStore } from "@/stores/media.store";
 import { useSettingsStore } from "@/stores/settings.store";
 import type { MeetingQualityIssue } from "@/types/experience.types";
 
@@ -42,9 +41,6 @@ export function useMeetingDiagnostics() {
 
   const qualityIssues = useMemo(() => {
     const issues: MeetingQualityIssue[] = [];
-    const micState = useMediaStore.getState().micState;
-    const cameraState = useMediaStore.getState().cameraState;
-
     if (networkMetrics.latencyMs && networkMetrics.latencyMs > 300) {
       issues.push({
         id: "latency",
@@ -60,12 +56,6 @@ export function useMeetingDiagnostics() {
         message: "High packet loss",
         recommendation: "Check your network connection or switch to audio only.",
       });
-    }
-    if (micState === "disabled") {
-      issues.push({ id: "mic-off", severity: "info", message: "Microphone is off" });
-    }
-    if (cameraState === "disabled") {
-      issues.push({ id: "camera-off", severity: "info", message: "Camera is off" });
     }
     if (room?.state === ConnectionState.Reconnecting) {
       issues.push({ id: "reconnecting", severity: "warning", message: "Reconnecting to meeting…" });

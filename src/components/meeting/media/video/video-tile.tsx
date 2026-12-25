@@ -31,7 +31,9 @@ export const VideoTile = memo(function VideoTile({
 
   if (isLoading) {
     return (
-      <div className={cn("relative h-full w-full overflow-hidden rounded-xl bg-muted/20", className)}>
+      <div
+        className={cn("relative h-full w-full overflow-hidden rounded-xl bg-muted/20", className)}
+      >
         <MediaLoading className="h-full" />
       </div>
     );
@@ -40,7 +42,12 @@ export const VideoTile = memo(function VideoTile({
   if (!hasVideo) {
     return (
       <div className={cn("relative h-full w-full overflow-hidden rounded-xl", className)}>
-        <VideoPlaceholder name={name} walletAddress={walletAddress} size="lg" />
+        <VideoPlaceholder
+          name={name}
+          walletAddress={walletAddress}
+          size="lg"
+          subtitle={isLocal ? "Your camera is off" : "Camera is off"}
+        />
       </div>
     );
   }
@@ -49,10 +56,7 @@ export const VideoTile = memo(function VideoTile({
     <div className={cn("relative h-full w-full overflow-hidden rounded-xl bg-black", className)}>
       <VideoTrack
         trackRef={trackRef}
-        className={cn(
-          "h-full w-full object-cover",
-          isLocal && mirrorLocal && "scale-x-[-1]",
-        )}
+        className={cn("h-full w-full object-cover", isLocal && mirrorLocal && "scale-x-[-1]")}
       />
     </div>
   );

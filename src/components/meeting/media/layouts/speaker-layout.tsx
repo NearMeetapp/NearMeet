@@ -27,12 +27,15 @@ export const SpeakerLayout = memo(function SpeakerLayout({ className }: SpeakerL
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col gap-3 lg:flex-row", className)}>
-      <div className="relative min-h-[40vh] flex-1 lg:min-h-0">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center">
         {mainTrack ? (
-          <ParticipantTile trackRef={mainTrack} className="h-full" />
+          <ParticipantTile
+            trackRef={mainTrack}
+            className="aspect-video h-auto max-h-[calc(100dvh-11rem)] w-[min(100%,calc((100dvh-11rem)*16/9))]"
+          />
         ) : (
-          <div className="flex h-full items-center justify-center rounded-xl bg-muted/20 text-sm text-muted-foreground">
-            Waiting for participants…
+          <div className="meeting-tile-off flex aspect-video max-h-[calc(100dvh-11rem)] w-[min(100%,calc((100dvh-11rem)*16/9))] items-center justify-center rounded-xl text-sm text-white/80">
+            Waiting for others to join
           </div>
         )}
       </div>

@@ -12,8 +12,14 @@ const ICONS = {
   error: AlertCircle,
 } as const;
 
-export const MeetingQualityCard = memo(function MeetingQualityCard({ className }: { className?: string }) {
-  const issues = useDiagnosticsStore((s) => s.qualityIssues);
+export const MeetingQualityCard = memo(function MeetingQualityCard({
+  className,
+}: {
+  className?: string;
+}) {
+  const issues = useDiagnosticsStore((s) => s.qualityIssues).filter(
+    (issue) => issue.severity !== "info",
+  );
 
   if (issues.length === 0) return null;
 

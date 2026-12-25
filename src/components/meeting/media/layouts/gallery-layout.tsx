@@ -20,10 +20,19 @@ export const GalleryLayout = memo(function GalleryLayout({ className }: GalleryL
 
   const { columns, rows, gap } = gridConfig;
 
+  const single = pagedTracks.length <= 1;
+
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col gap-3", className)}>
+    <div
+      className={cn("flex min-h-0 flex-1 flex-col items-center justify-center gap-3", className)}
+    >
       <div
-        className="grid min-h-0 flex-1 auto-rows-fr"
+        className={cn(
+          "grid min-h-0 w-full auto-rows-fr",
+          single
+            ? "mx-auto aspect-video max-h-[calc(100dvh-11rem)] w-[min(100%,calc((100dvh-11rem)*16/9))]"
+            : "h-full max-h-[calc(100dvh-11rem)] flex-1",
+        )}
         style={{
           gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,

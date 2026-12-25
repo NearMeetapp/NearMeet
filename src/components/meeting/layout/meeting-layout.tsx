@@ -11,7 +11,9 @@ export const MeetingContainer = memo(function MeetingContainer({
   className?: string;
 }) {
   return (
-    <div className={cn("relative flex min-h-dvh flex-col overflow-hidden", className)}>{children}</div>
+    <div className={cn("relative flex min-h-dvh flex-col overflow-hidden", className)}>
+      {children}
+    </div>
   );
 });
 
@@ -23,7 +25,9 @@ export const MeetingViewport = memo(function MeetingViewport({
   className?: string;
 }) {
   return (
-    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", className)}>{children}</div>
+    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", className)}>
+      {children}
+    </div>
   );
 });
 
@@ -46,7 +50,13 @@ export const MeetingContent = memo(function MeetingContent({
   children: ReactNode;
   className?: string;
 }) {
-  return <main className={cn("flex min-h-0 flex-1 flex-col p-4 pb-28 lg:p-6 lg:pb-32", className)}>{children}</main>;
+  return (
+    <main
+      className={cn("flex min-h-0 flex-1 flex-col bg-[#1e2420] px-4 pb-28 pt-2 lg:px-6", className)}
+    >
+      {children}
+    </main>
+  );
 });
 
 export interface MeetingLayoutProps {

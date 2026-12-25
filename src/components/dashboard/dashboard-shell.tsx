@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { DashboardNavbar } from "@/components/dashboard/navbar";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { cn } from "@/lib/utils";
@@ -10,10 +12,21 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
+  const pathname = usePathname();
   const sidebarCollapsed = useUIStore((s) => s.sidebarCollapsed);
 
+  if (pathname === "/dashboard") {
+    return (
+      <div className="min-h-screen bg-white text-[#202124] dark:bg-[#202124] dark:text-[#e8eaed]">
+        <main id="main-content" className="min-h-screen" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-screen bg-white text-[#202124] dark:bg-[#202124] dark:text-[#e8eaed]">
       <div className="hidden lg:block">
         <div className="fixed inset-y-0 left-0 z-30">
           <DashboardSidebar />

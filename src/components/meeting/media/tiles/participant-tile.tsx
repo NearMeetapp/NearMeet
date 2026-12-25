@@ -51,7 +51,7 @@ export const ParticipantTile = memo(function ParticipantTile({
       exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.2 }}
       className={cn(
-        "relative aspect-video w-full overflow-hidden rounded-[22px] bg-white/[0.04] shadow-[0_16px_50px_hsl(0_0%_0%/0.28)] ring-1 ring-white/10",
+        "relative h-full min-h-0 w-full overflow-hidden rounded-xl bg-[#24302a]",
         className,
       )}
       role="gridcell"
@@ -82,10 +82,14 @@ export const ParticipantTile = memo(function ParticipantTile({
   );
 });
 
-export const LocalParticipantTile = memo(function LocalParticipantTile(props: ParticipantTileProps) {
+export const LocalParticipantTile = memo(function LocalParticipantTile(
+  props: ParticipantTileProps,
+) {
   return <ParticipantTile {...props} />;
 });
 
-export const RemoteParticipantTile = memo(function RemoteParticipantTile(props: ParticipantTileProps) {
+export const RemoteParticipantTile = memo(function RemoteParticipantTile(
+  props: ParticipantTileProps,
+) {
   return <ParticipantTile {...props} />;
 });

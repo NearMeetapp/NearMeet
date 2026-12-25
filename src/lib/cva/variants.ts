@@ -90,9 +90,9 @@ export const controlBarButtonVariants = cva(
         ghost: "bg-transparent hover:bg-white/10",
       },
       size: {
-        default: "h-10 w-10",
-        sm: "h-9 w-9",
-        lg: "h-12 w-12",
+        default: "h-12 w-12",
+        sm: "h-10 w-10",
+        lg: "h-14 w-14",
       },
     },
     defaultVariants: {

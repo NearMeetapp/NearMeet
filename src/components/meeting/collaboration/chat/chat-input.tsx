@@ -40,7 +40,7 @@ export const ChatInput = memo(function ChatInput({
   }, [value, onSend]);
 
   return (
-    <div className={cn("border-t border-glass-border/50 p-3", className)}>
+    <div className={cn("p-3", className)}>
       {showEmoji && onReaction && (
         <EmojiPicker
           emojis={REACTION_EMOJIS}
@@ -74,12 +74,17 @@ export const ChatInput = memo(function ChatInput({
             setValue(e.target.value);
             onTyping?.();
           }}
-          placeholder="Send a message…"
+          placeholder="Send a message"
           disabled={disabled}
           aria-label="Chat message"
-          className="flex-1"
+          className="h-11 flex-1 rounded-full border-white/10 bg-[#3c4043] text-[#e8eaed] placeholder:text-[#9aa0a6]"
         />
-        <Button type="submit" size="icon" disabled={disabled || !value.trim()} aria-label="Send message">
+        <Button
+          type="submit"
+          size="icon"
+          disabled={disabled || !value.trim()}
+          aria-label="Send message"
+        >
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -93,7 +98,11 @@ export interface ChatSearchProps {
   className?: string;
 }
 
-export const ChatSearch = memo(function ChatSearch({ value, onChange, className }: ChatSearchProps) {
+export const ChatSearch = memo(function ChatSearch({
+  value,
+  onChange,
+  className,
+}: ChatSearchProps) {
   return (
     <Input
       value={value}
